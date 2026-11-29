@@ -199,7 +199,7 @@ class _TonightScreenState extends State<TonightScreen> {
                     child: _hpill([
                       StkIcon('cal', size: 24, day: '${now.day}', outline: 1.2),
                       const SizedBox(width: 6),
-                      Flexible(child: Text(dayNames, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.ink))),
+                      Text(dayNames, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.ink)),
                       const SizedBox(width: 6),
                       Text('${now.day}/${now.month}/${now.year}',
                           textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: Color(0xFF2E2A6B))),
@@ -210,7 +210,7 @@ class _TonightScreenState extends State<TonightScreen> {
                     child: _hpill([
                       StkIcon(se.$2, size: 24, outline: 1.2),
                       const SizedBox(width: 6),
-                      Flexible(child: Text(se.$1, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.ink))),
+                      Text(se.$1, maxLines: 1, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.ink)),
                     ]),
                   ),
                 ]),
@@ -408,7 +408,7 @@ class _TonightScreenState extends State<TonightScreen> {
           borderRadius: BorderRadius.circular(999),
           boxShadow: const [BoxShadow(color: Color(0x293C5096), blurRadius: 20, offset: Offset(0, 8))],
         ),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: children),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: children)),
       );
 
   /// زر وضع وليّ الأمر (.modebar button)
