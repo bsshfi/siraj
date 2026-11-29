@@ -1,10 +1,10 @@
 {
   "android": {
     "minBuild": 0,
-    "latestBuild": 117,
+    "latestBuild": 122,
     "storeUrl": "https://github.com/bsshfi/siraj/releases/download/android-test/siraj-test.apk",
     "title": "تحديث سراج 🌙",
-    "message": "القمر اللي يقرأ كتاب صار في الرئيسية مثل نسخة الويب.",
+    "message": "الرئيسية صارت مثل نسخة الويب: القمر اللي يقرأ، وزر الضبط، والتاريخ والفصل، والشريط السفلي.",
     "live": {
       "version": "5.1.2-6",
       "url": "https://github.com/bsshfi/siraj/releases/download/live-5.1.2-6/siraj-live-5.1.2-6.zip",
