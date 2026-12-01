@@ -31,7 +31,13 @@ import 'widgets/stk.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // شريط الحالة شفاف فوق، وأزرار الجوال تحت مخفية (تظهر بالسحب)
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.top]);
+  hideNavBar();
+  // إذا سحب من تحت وطلعت أزرار النظام، نخفيها بعد ٣ ثواني (مثل الألعاب)
+  SystemChrome.setSystemUIChangeCallback((_) async {
+    if (DateTime.now().millisecondsSinceEpoch - _navHidAt < 1500) return;
+    _navT?.cancel();
+    _navT = Timer(const Duration(seconds: 3), hideNavBar);
+  });
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
@@ -193,6 +199,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      hideNavBar();
       Family.I.syncNow();
       if (mounted) Remote.check(context);
     }
@@ -363,4 +370,12 @@ class _LockScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/* أزرار النظام تحت (رجوع/الرئيسية) مخفية، وشريط الساعة فوق ظاهر */
+Timer? _navT;
+int _navHidAt = 0;
+void hideNavBar() {
+  _navHidAt = DateTime.now().millisecondsSinceEpoch;
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.top]);
 }
