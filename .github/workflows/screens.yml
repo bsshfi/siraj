@@ -43,7 +43,7 @@ jobs:
           flutter pub get
           dart run flutter_launcher_icons
       - name: بناء نسخة العرض
-        run: flutter build apk --release --build-number=999 --build-name=2.3.0 --dart-define=DEMO=true
+        run: flutter build apk --release --build-number=999 --build-name=2.4.0 --dart-define=DEMO=true
       - name: KVM
         working-directory: .
         run: |

@@ -254,7 +254,7 @@ class _EnglishSectionState extends State<EnglishSection> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('كلمات إنجليزي 🧩', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
-        Pills(items: w.keys.toList(), index: w.keys.toList().indexOf(_cat), onTap: (i) => setState(() => _cat = w.keys.elementAt(i))),
+        WebChips(items: w.keys.toList(), index: w.keys.toList().indexOf(_cat), onTap: (i) => setState(() => _cat = w.keys.elementAt(i))),
         const SizedBox(height: 10),
         GridView.count(
           crossAxisCount: 3,
@@ -339,21 +339,40 @@ class _EnglishSectionState extends State<EnglishSection> {
     switch (_sub) {
       case 'read':
         body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('اقرأ القصة، اضغط أي جملة واسمعها، وبعدين جاوب الأسئلة', style: TextStyle(color: C.soft)),
-          const SizedBox(height: 8),
-          for (var i = 0; i < En.read.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: _tile(
-                ListTile(
-                  leading: Text(En.read[i]['e'].toString(), style: const TextStyle(fontSize: 30)),
-                  title: Text(En.read[i]['t'].toString(), textDirection: TextDirection.ltr, style: _en(16)),
-                  subtitle: Text('${lvS[(En.read[i]['lv'] as num?)?.toInt() ?? 1]} · ${Learn.ar(En.read[i]['en'].toString().split(' ').length)} كلمة'),
+          const Text('اقرأ القصة، اضغط أي جملة واسمعها، وبعدين جاوب الأسئلة', style: TextStyle(color: C.soft, fontSize: 15)),
+          const SizedBox(height: 12),
+          // .rlist في الويب: شبكة عمودين، بطاقات بنفسجية فاتحة واتجاهها إنجليزي
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 157.5 / 128,
+            children: [
+              for (var i = 0; i < En.read.length; i++)
+                _tile(
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(En.read[i]['e'].toString(), style: const TextStyle(fontSize: 30, height: 1.6)),
+                        Expanded(child: Text(En.read[i]['t'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: _en(15, w: FontWeight.w700))),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text('${lvS[(En.read[i]['lv'] as num?)?.toInt() ?? 1]} · ${En.read[i]['en'].toString().split(' ').length} كلمة',
+                              textDirection: TextDirection.rtl, style: const TextStyle(fontSize: 12.5, color: C.soft)),
+                        ),
+                      ]),
+                    ),
+                  ),
+                  () => _push(context, ReadingScreen(i: i)),
+                  color: const Color(0xFFF6F3FF),
                 ),
-                () => _push(context, ReadingScreen(i: i)),
-                color: const Color(0xFFF7F9FD),
-              ),
-            ),
+            ],
+          ),
         ]);
       case 'speak':
         final pool = En.vocab.values.expand((e) => e).map((w) => w[3]).where((x) => x.split(' ').length <= 8).toList();
@@ -373,7 +392,7 @@ class _EnglishSectionState extends State<EnglishSection> {
         ]);
       case 'vocab':
         body = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Pills(items: v.keys.toList(), index: v.keys.toList().indexOf(_vcat), onTap: (i) => setState(() => _vcat = v.keys.elementAt(i))),
+          WebChips(items: v.keys.toList(), index: v.keys.toList().indexOf(_vcat), onTap: (i) => setState(() => _vcat = v.keys.elementAt(i))),
           const SizedBox(height: 8),
           for (final w in v[_vcat] ?? <List<String>>[])
             Padding(
@@ -459,7 +478,7 @@ class _EnglishSectionState extends State<EnglishSection> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text('إنجليزي متقدّم 🚀', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
         const SizedBox(height: 8),
-        Pills(items: subs.map((s) => s.$2).toList(), index: subs.indexWhere((s) => s.$1 == _sub), onTap: (i) => setState(() => _sub = subs[i].$1)),
+        WebChips(items: subs.map((s) => s.$2).toList(), index: subs.indexWhere((s) => s.$1 == _sub), onTap: (i) => setState(() => _sub = subs[i].$1)),
         const SizedBox(height: 12),
         body,
       ]),

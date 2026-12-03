@@ -60,7 +60,7 @@ jobs:
       - name: بناء APK
         run: |
           BN=$((100 + GITHUB_RUN_NUMBER))
-          flutter build apk --release --build-number=$BN --build-name=2.3.0 || (sleep 45; flutter build apk --release --build-number=$BN --build-name=2.3.0)
+          flutter build apk --release --build-number=$BN --build-name=2.4.0 || (sleep 45; flutter build apk --release --build-number=$BN --build-name=2.4.0)
           cp build/app/outputs/flutter-apk/app-release.apk siraj-test.apk
           echo "BN=$BN" >> "$GITHUB_ENV"
 
@@ -99,7 +99,7 @@ jobs:
         run: |
           echo "$SIRAJ_KEYSTORE_BASE64" | base64 -d > android/app/upload.jks
           export SIRAJ_PLAY=1
-          flutter build appbundle --release --build-number=$BN --build-name=2.3.0 --dart-define=STORE=play || (sleep 45; flutter build appbundle --release --build-number=$BN --build-name=2.3.0 --dart-define=STORE=play)
+          flutter build appbundle --release --build-number=$BN --build-name=2.4.0 --dart-define=STORE=play || (sleep 45; flutter build appbundle --release --build-number=$BN --build-name=2.4.0 --dart-define=STORE=play)
           cp build/app/outputs/bundle/release/app-release.aab siraj-play-$BN.aab
           rm -f android/app/upload.jks
 

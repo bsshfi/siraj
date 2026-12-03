@@ -172,7 +172,7 @@ class _StoryGamesCardState extends State<StoryGamesCard> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SizedBox(
             height: 180,
-            child: FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: 400, height: 260, child: SceneArt(scene: st.scene, heroes: Tonight.artHeroes(st, hs), radius: 0))),
+            child: FittedBox(fit: BoxFit.cover, alignment: Alignment.bottomCenter, clipBehavior: Clip.hardEdge, child: SizedBox(width: 400, height: 260, child: SceneArt(scene: st.scene, heroes: Tonight.artHeroes(st, hs), radius: 0))),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),

@@ -20,7 +20,6 @@ class StoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = Tonight.catOf(s);
-    final read = Family.I.allLogs.any((e) => e['s'] == s.id) || Profile.done.contains(s.id);
     final fav = Family.I.fav.contains(s.id);
     final hero = heroes.isNotEmpty ? heroes.first : const Kid('البطل', 'm');
     final cc = storyCatColors[c.$1] ?? (const Color(0xFFFFF1D6), const Color(0xFFB4630E));
@@ -53,7 +52,6 @@ class StoryTile extends StatelessWidget {
                   child: Text('${c.$2} ${c.$3}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cc.$2, fontWeight: FontWeight.w800)),
                 ),
               ),
-              if (read) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: Text('✓', style: TextStyle(fontSize: 13, color: Color(0xFF2FA36B), fontWeight: FontWeight.w800))),
             ]),
           ),
         ]),

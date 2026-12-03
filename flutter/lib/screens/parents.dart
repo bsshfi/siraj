@@ -283,7 +283,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
                 ]),
                 const SizedBox(height: 12),
                 Row(children: [
-                  for (final (i, st) in [(Learn.ar(mine.map((e) => e['s']).toSet().length), 'قصة'), ('${Learn.ar(f.streakOf(k))} 🔥', 'أيام متتالية'), (Learn.ar(mine.length), 'مرة قراءة')].indexed) ...[
+                  for (final (i, st) in [('${mine.map((e) => e['s']).toSet().length}', 'قصة'), ('${f.streakOf(k)} 🔥', 'أيام متتالية'), ('${mine.length}', 'مرة قراءة')].indexed) ...[
                     if (i > 0) const SizedBox(width: 8),
                     Expanded(
                       child: Container(
@@ -314,7 +314,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
                 if (lastSt != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('آخر قصة: «${fillTemplate(lastSt.title, k, dad: f.dad, mom: f.mom)}»', style: const TextStyle(color: C.soft, fontSize: 15))),
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text('⭐ ${Learn.ar(sk.$1)} نجمة · ✨ ${Learn.ar(sk.$2)} كوكبة${a.isNotEmpty ? ' · 🎨 ${Learn.ar(cnt('color'))} · 🧩 ${Learn.ar(cnt('puzzle'))} · ❓ ${Learn.ar(cnt('quiz'))}${best > 0 ? ' (أفضل ${Learn.ar(best)}/٣)' : ''}' : ''}',
+                  child: Text('⭐ ${sk.$1} نجمة · ✨ ${sk.$2} كوكبة${a.isNotEmpty ? ' · 🎨 ${cnt('color')} · 🧩 ${cnt('puzzle')} · ❓ ${cnt('quiz')}${best > 0 ? ' (أفضل $best/3)' : ''}' : ''}',
                       style: const TextStyle(color: C.soft, fontSize: 15)),
                 ),
                 const SizedBox(height: 10),
@@ -400,7 +400,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const Text('قراءات هذا الجوال', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.6)),
               const SizedBox(height: 8),
-              Text('قصص وألعاب انحسبت من جوالك (${Learn.ar(f.log.length)} قصة · ${Learn.ar(f.act.length)} لعبة). لو كنت تتصفح بس، امسحها عشان ما تنحسب على العيال.',
+              Text('قصص وألعاب انحسبت من جوالك (${f.log.length} قصة · ${f.act.length} لعبة). لو كنت تتصفح بس، امسحها عشان ما تنحسب على العيال.',
                   style: const TextStyle(color: C.soft, height: 1.6, fontSize: 15)),
               const SizedBox(height: 12),
               _alt('مسح قراءات هذا الجوال', f.clearMine),

@@ -57,7 +57,7 @@ class SubNav extends StatelessWidget {
       child: Row(children: [
         for (var i = 0; i < items.length; i++) ...[
           if (i > 0) const SizedBox(width: 6),
-          Flexible(
+          Expanded(
             flex: items[i].length + 6,
             child: GestureDetector(
               onTap: () {
@@ -124,6 +124,46 @@ class Pills extends StatelessWidget {
                 boxShadow: on ? const [BoxShadow(color: Color(0x40F2851E), blurRadius: 12, offset: Offset(0, 4))] : null,
               ),
               child: Text(items[i], style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: on ? Colors.white : C.ink)),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// شرائح صغيرة (.chip في الويب): برتقالي للمختار، أبيض شفاف للباقي، وتتمرّر أفقيًا
+class WebChips extends StatelessWidget {
+  final List<String> items;
+  final int index;
+  final ValueChanged<int> onTap;
+  const WebChips({super.key, required this.items, required this.index, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 39,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 6),
+        itemBuilder: (_, i) {
+          final on = i == index;
+          return GestureDetector(
+            onTap: () {
+              if (on) return;
+              HapticFeedback.selectionClick();
+              onTap(i);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: on ? C.orange : const Color(0xB0FFFFFF),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: on ? C.orange : const Color(0xFFE6E2F2), width: 1.5),
+              ),
+              child: Text(items[i], style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: on ? Colors.white : C.soft)),
             ),
           );
         },
