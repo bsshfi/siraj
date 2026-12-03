@@ -9,6 +9,9 @@ import '../theme.dart';
 import '../tonight_logic.dart';
 import '../widgets/common.dart';
 import '../widgets/pin.dart';
+import '../widgets/stk.dart';
+import '../nav.dart';
+import 'sky_screen.dart';
 import '../sky.dart';
 import 'link.dart';
 import 'settings.dart';
@@ -145,10 +148,6 @@ class _ParentsScreenState extends State<ParentsScreen> {
     );
   }
 
-  static const _actName = {
-    'adhkar': 'قال أذكار النوم 🤲', 'en': 'لعب English 🔤', 'space': 'اكتشف الفضاء 🪐', 'trip': 'سافر برحلة ✈️', 'flags': 'لعب لعبة الأعلام 🚩',
-    'quiz': 'جاوب أسئلة القصص ❓', 'color': 'لوّن المشهد 🎨', 'puzzle': 'رتّب الأحجية 🧩',
-  };
 
   @override
   Widget build(BuildContext context) {
@@ -178,66 +177,84 @@ class _ParentsScreenState extends State<ParentsScreen> {
     final devs = f.devices;
     String names(List ids) => ids.map((id) => f.kidById(id.toString())?.name).whereType<String>().join(' و');
 
-    Widget quick(String e, String t, VoidCallback onTap) => Expanded(
+    // .pgrid في الويب: أربع بطاقات صغيرة بأيقونة ٤٠
+    Widget quick(String ic, String t, VoidCallback onTap) => Expanded(
           child: SizedBox(
-            height: 92,
+            height: 91,
             child: SoftCard(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
               onTap: onTap,
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(e, style: const TextStyle(fontSize: 28, height: 1.15)),
-                const SizedBox(height: 4),
-                FittedBox(fit: BoxFit.scaleDown, child: Text(t, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5))),
+                StkIcon(ic, size: 40),
+                const SizedBox(height: 3),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(t, maxLines: 1, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5))),
               ]),
             ),
           ),
         );
 
-    Widget stat(String e, int n) => Container(
-          margin: const EdgeInsetsDirectional.only(end: 6, top: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(color: const Color(0xFFF4F7FC), borderRadius: BorderRadius.circular(12)),
-          child: Text('$e ${Learn.ar(n)}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+    // .rpbtn في الويب: زر عريض بتدرّج وردي
+    Widget rp(String ic, String t, String sub, VoidCallback onTap) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(26),
+              onTap: onTap,
+              child: Ink(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFF1DE), Color(0xFFFFE3EF)]),
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: const Color(0xF2FFFFFF)),
+                  boxShadow: const [BoxShadow(color: Color(0x1C50628A), blurRadius: 28, offset: Offset(0, 10))],
+                ),
+                child: Row(children: [
+                  StkIcon(ic, size: 40),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.6)),
+                      Text(sub, style: const TextStyle(fontSize: 12.5, color: C.soft, height: 1.6)),
+                    ]),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text('←', style: TextStyle(fontSize: 20, color: C.orange)),
+                ]),
+              ),
+            ),
+          ),
         );
 
     return TabPage(
       title: 'للوالدين',
       id: 'dash',
-      subtitle: 'متابعة العائلة 📊',
-      trailing: IconButton.filledTonal(
-        onPressed: () {
-          HapticFeedback.lightImpact();
-          f.syncNow();
-        },
-        style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .85)),
-        icon: f.syncing ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5)) : const Icon(Icons.sync_rounded, color: C.ink),
-      ),
       children: [
         Row(children: [
-          quick('⚙️', 'الإعدادات', _settings),
+          quick('gear', 'الإعدادات', _settings),
           const SizedBox(width: 8),
-          quick('💌', 'رسالة', () => _settings(jump: 'msg')),
+          quick('letter', 'رسالة للعيال', () => _settings(jump: 'msg')),
           const SizedBox(width: 8),
-          quick('🎁', 'المكافأة', () => _settings(jump: 'reward')),
-          if (f.linked) ...[const SizedBox(width: 8), quick('🔑', 'الرمز', _code)],
+          quick('gift', 'المكافأة', () => _settings(jump: 'reward')),
+          const SizedBox(width: 8),
+          quick('refresh', 'حدّث أجهزتهم', () {
+            HapticFeedback.lightImpact();
+            f.refreshAll();
+            toast(context, 'أرسلت أمر التحديث لأجهزة العيال 📲 يوصلهم خلال دقائق');
+          }),
         ]),
         const SizedBox(height: 12),
-        SoftCard(
-          padding: const EdgeInsets.all(14),
-          onTap: _report,
-          child: const Row(children: [
-            Text('📊', style: TextStyle(fontSize: 34)),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('تقرير الأسبوع', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                Text('وش سوّوا العيال آخر ٧ أيام', style: TextStyle(color: C.soft, fontWeight: FontWeight.w600)),
-              ]),
-            ),
-            Icon(Icons.arrow_forward_ios_rounded, size: 16, color: C.soft),
-          ]),
-        ),
-        const SectionTitle('الأطفال 👧👦'),
+        rp('plane', 'رحلات العيال', '${Learn.ar(f.allTrips.length)} رحلة حول العالم · شوف وين سافروا', () => Nav.go(2, explore: 0)),
+        const MeScreen(part: 'family'),
+        const SizedBox(height: 16),
+        rp('chart', 'تقرير الأسبوع', 'وش سوّوا العيال آخر ٧ أيام · يوصلك إشعار كل جمعة', _report),
+        const MeScreen(part: 'honor'),
+        const SizedBox(height: 16),
+        if (!f.linked) ...[
+          const SoftCard(padding: EdgeInsets.all(18), child: Text('اربط جهاز الطفل بعائلتك عشان تشوف قراءته هنا.', style: TextStyle(color: C.soft, fontSize: 15))),
+          const SizedBox(height: 16),
+        ],
+        // .card.dk لكل طفل
         for (final k in f.kids) () {
           final mine = logs.where((e) => ((e['k'] as List?) ?? []).contains(k.id)).toList();
           final days = mine.map((e) => e['d'].toString()).toSet();
@@ -245,128 +262,182 @@ class _ParentsScreenState extends State<ParentsScreen> {
           final lastSt = last != null ? byId[last['s']] : null;
           final a = acts.where((x) => ((x['k'] as List?) ?? []).contains(k.id)).toList();
           int cnt(String t) => a.where((x) => x['a'] == t).length;
+          final best = a.where((x) => x['a'] == 'quiz').fold<int>(0, (m, x) => ((x['sc'] as num?) ?? 0).toInt() > m ? ((x['sc'] as num?) ?? 0).toInt() : m);
+          final sk = Sky.info(k);
           final kd = devs.where((d) => d['role'] == 'child' && ((d['kids'] as List?) ?? []).contains(k.id)).toList();
+          final g = k.isGirl;
           return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 16),
             child: SoftCard(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  KidFace(kid: k, size: 56),
+                  KidFace(kid: k, size: 54),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(k.name, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                      Text(last != null ? 'آخر قصة ${_ago((last['t'] as num?) ?? 0)}' : (k.isGirl ? 'ما قرأت بعد' : 'ما قرأ بعد'), style: const TextStyle(color: C.soft, fontWeight: FontWeight.w700)),
+                      Text(k.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.6)),
+                      Text(last != null ? 'آخر قصة ${_ago((last['t'] as num?) ?? 0)}' : (g ? 'ما قرأت بعد' : 'ما قرأ بعد'), style: const TextStyle(color: C.soft, fontSize: 15)),
                     ]),
                   ),
                 ]),
                 const SizedBox(height: 12),
                 Row(children: [
-                  for (final s in [(Learn.ar(mine.map((e) => e['s']).toSet().length), 'قصة'), ('${Learn.ar(f.streakOf(k))} 🔥', 'أيام متتالية'), (Learn.ar(mine.length), 'مرة قراءة')])
+                  for (final (i, st) in [(Learn.ar(mine.map((e) => e['s']).toSet().length), 'قصة'), ('${Learn.ar(f.streakOf(k))} 🔥', 'أيام متتالية'), (Learn.ar(mine.length), 'مرة قراءة')].indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
                     Expanded(
                       child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(color: const Color(0xFFF4F7FC), borderRadius: BorderRadius.circular(16)),
+                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                        decoration: BoxDecoration(color: const Color(0xFFF6F3FF), borderRadius: BorderRadius.circular(14)),
                         child: Column(children: [
-                          Text(s.$1, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                          Text(s.$2, style: const TextStyle(fontSize: 12.5, color: C.soft, fontWeight: FontWeight.w700)),
+                          Text(st.$1, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: C.orange, height: 1.7)),
+                          Text(st.$2, style: const TextStyle(fontSize: 13, color: C.soft)),
                         ]),
                       ),
                     ),
-                ]),
-                const SizedBox(height: 10),
-                Row(children: [
-                  for (final d in week)
-                    Expanded(
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 2),
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        decoration: BoxDecoration(color: days.contains(d) ? const Color(0xFF2C2F5C) : const Color(0xFFF0F3F9), borderRadius: BorderRadius.circular(10)),
-                        child: Text(dn[DateTime.parse(d).weekday - 1], textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: days.contains(d) ? Colors.white : C.soft)),
-                      ),
-                    ),
-                ]),
-                if (lastSt != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('آخر قصة: «${fillTemplate(lastSt.title, k, dad: f.dad, mom: f.mom)}»', style: const TextStyle(color: C.soft, fontWeight: FontWeight.w600))),
-                Wrap(children: [
-                  stat('⭐ نجوم الشهر', f.monthNights(k)),
-                  stat('🤲', cnt('adhkar')),
-                  stat('🔤', cnt('en')),
-                  stat('🪐', cnt('space')),
-                  stat('✈️', cnt('trip')),
+                  ],
                 ]),
                 const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(color: kd.isNotEmpty ? const Color(0xFFE5FBEA) : const Color(0xFFF4F7FC), borderRadius: BorderRadius.circular(14)),
-                  child: Text(
-                    kd.isNotEmpty
-                        ? '📱 سراج مثبّت على ${kd.first['plat'] ?? 'جهاز'}${kd.length > 1 ? ' و${Learn.ar(kd.length - 1)} غيره' : ''} · آخر فتح ${_ago((kd.first['last'] as num?) ?? 0)}'
-                        : '⚪ ما فيه جهاز مربوط ل${k.isGirl ? 'ها' : 'ه'}',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: kd.isNotEmpty ? const Color(0xFF1E8E4A) : C.soft, fontSize: 13.5),
+                Row(children: [
+                  for (final (i, d) in week.indexed) ...[
+                    if (i > 0) const SizedBox(width: 6),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        decoration: BoxDecoration(color: days.contains(d) ? const Color(0xFF4CD97B) : const Color(0xFFF2EFFC), borderRadius: BorderRadius.circular(10)),
+                        child: Text(dn[DateTime.parse(d).weekday - 1], textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 12, fontWeight: days.contains(d) ? FontWeight.w700 : FontWeight.w400, color: days.contains(d) ? Colors.white : C.soft)),
+                      ),
+                    ),
+                  ],
+                ]),
+                if (lastSt != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('آخر قصة: «${fillTemplate(lastSt.title, k, dad: f.dad, mom: f.mom)}»', style: const TextStyle(color: C.soft, fontSize: 15))),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text('⭐ ${Learn.ar(sk.$1)} نجمة · ✨ ${Learn.ar(sk.$2)} كوكبة${a.isNotEmpty ? ' · 🎨 ${Learn.ar(cnt('color'))} · 🧩 ${Learn.ar(cnt('puzzle'))} · ❓ ${Learn.ar(cnt('quiz'))}${best > 0 ? ' (أفضل ${Learn.ar(best)}/٣)' : ''}' : ''}',
+                      style: const TextStyle(color: C.soft, fontSize: 15)),
+                ),
+                const SizedBox(height: 10),
+                GestureDetector(
+                  onTap: kd.isNotEmpty ? null : _code,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(color: kd.isNotEmpty ? const Color(0xFFE5FBEA) : const Color(0xFFF2EFFC), borderRadius: BorderRadius.circular(12)),
+                    child: Text(
+                      kd.isNotEmpty
+                          ? '📱 سراج مثبّت على ${kd.first['plat'] ?? 'جهاز'}${kd.length > 1 ? ' و${Learn.ar(kd.length - 1)} غيره' : ''} · آخر فتح ${_ago((kd.first['last'] as num?) ?? 0)}'
+                          : '⚪ ما فيه جهاز مربوط ل${g ? 'ها' : 'ه'}، اربط جهاز${g ? 'ها' : 'ه'} ←',
+                      style: TextStyle(fontWeight: FontWeight.w700, color: kd.isNotEmpty ? const Color(0xFF1E8E4A) : C.soft, fontSize: 14),
+                    ),
                   ),
                 ),
               ]),
             ),
           );
         }(),
-        const SectionTitle('الأجهزة المربوطة 📱'),
+        // الأجهزة المربوطة
         SoftCard(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 6),
-          child: devs.isEmpty
-              ? const Padding(padding: EdgeInsets.all(16), child: Text('ما فيه أجهزة مربوطة غير هذا الجوال.', textAlign: TextAlign.center, style: TextStyle(color: C.soft, fontWeight: FontWeight.w700)))
-              : Column(children: [
-                  for (final d in devs)
-                    ListTile(
-                      leading: Icon(Icons.circle, size: 12, color: DateTime.now().millisecondsSinceEpoch - ((d['last'] as num?) ?? 0) < 3 * 86400000 ? const Color(0xFF2FA36B) : const Color(0xFFC9D2E3)),
-                      title: Text(d['role'] == 'parent' ? 'وليّ أمر' : names((d['kids'] as List?) ?? []).isNotEmpty ? names(d['kids'] as List) : 'جهاز طفل (ما اختار اسمه بعد)', style: const TextStyle(fontWeight: FontWeight.w800)),
-                      subtitle: Text('${d['plat'] ?? 'جهاز'} · آخر فتح ${_ago((d['last'] as num?) ?? 0)}${d['ver'] != null ? ' · v${d['ver']}' : ''}', style: const TextStyle(fontSize: 12.5)),
-                      trailing: TextButton(
-                        onPressed: () => f.hideDevice(d['dev'].toString()),
-                        style: TextButton.styleFrom(foregroundColor: const Color(0xFFD33A3A)),
-                        child: const Text('إزالة'),
-                      ),
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Text('الأجهزة المربوطة 📱', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.6)),
+            const SizedBox(height: 8),
+            if (devs.isEmpty)
+              const Text('ما فيه أجهزة مربوطة غير هذا الجوال.', style: TextStyle(color: C.soft, fontSize: 15))
+            else
+              for (final d in devs)
+                _li(
+                  lead: Container(
+                    width: 10,
+                    height: 10,
+                    margin: const EdgeInsetsDirectional.only(end: 2),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: DateTime.now().millisecondsSinceEpoch - ((d['last'] as num?) ?? 0) < 3 * 86400000 ? const Color(0xFF4CD97B) : const Color(0xFFD5D9E4)),
+                  ),
+                  title: d['role'] == 'parent' ? 'وليّ أمر' : names((d['kids'] as List?) ?? []).isNotEmpty ? names(d['kids'] as List) : 'جهاز طفل (ما اختار اسمه بعد)',
+                  sub: '${d['plat'] ?? 'جهاز'} · آخر فتح ${_ago((d['last'] as num?) ?? 0)}${d['ver'] != null ? ' · v${d['ver']}' : ''}${d['notif'] == true ? ' · 🔔' : ''}',
+                  trail: GestureDetector(
+                    onTap: () => f.hideDevice(d['dev'].toString()),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(color: const Color(0xFFFFE5E5), borderRadius: BorderRadius.circular(12)),
+                      child: const Text('إزالة', style: TextStyle(color: Color(0xFFDD3333), fontWeight: FontWeight.w700, fontSize: 15)),
                     ),
-                ]),
+                  ),
+                ),
+            const SizedBox(height: 10),
+            _alt('+ ربط جهاز جديد', _code),
+          ]),
         ),
-        const SectionTitle('آخر النشاط 🕐'),
+        const SizedBox(height: 16),
+        // آخر النشاط
         SoftCard(
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: logs.isEmpty && acts.isEmpty
-              ? const Padding(padding: EdgeInsets.all(20), child: Text('ما فيه نشاط بعد', textAlign: TextAlign.center, style: TextStyle(color: C.soft, fontWeight: FontWeight.w700)))
-              : Column(children: [
-                  for (final e in [...logs.take(12).map((e) => (e, true)), ...acts.take(8).map((e) => (e, false))]..sort((a, b) => ((b.$1['t'] as num?) ?? 0).compareTo((a.$1['t'] as num?) ?? 0)))
-                    () {
-                      final m = e.$1, ks = ((m['k'] as List?) ?? []).map((id) => f.kidById(id.toString())).whereType<Kid>().toList();
-                      final st = byId[m['s']];
-                      final what = e.$2
-                          ? (st != null ? (ks.isNotEmpty ? fillTemplate(st.title, ks.first, friends: ks.sublist(1), dad: f.dad, mom: f.mom) : st.title.replaceAll('{n}', '…')) : 'قصة')
-                          : (_actName[m['a']] ?? m['a'].toString());
-                      return ListTile(
-                        dense: true,
-                        leading: Text(e.$2 ? '📖' : (st == null ? '🎮' : '📖'), style: const TextStyle(fontSize: 22)),
-                        title: Text(what, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-                        subtitle: Text('${ks.isEmpty ? '—' : ks.map((k) => k.name).join(' و')} · ${_ago((m['t'] as num?) ?? 0)} · ${m['role'] == 'child' ? 'جهاز الطفل' : 'جوال وليّ الأمر'}', style: const TextStyle(fontSize: 12.5)),
-                      );
-                    }(),
-                ]),
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const Text('آخر النشاط', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.6)),
+            const SizedBox(height: 8),
+            if (logs.isEmpty)
+              const Text('ما فيه نشاط بعد', style: TextStyle(color: C.soft, fontSize: 15))
+            else
+              for (final m in logs.take(12))
+                () {
+                  final ks = ((m['k'] as List?) ?? []).map((id) => f.kidById(id.toString())).whereType<Kid>().toList();
+                  final st = byId[m['s']];
+                  if (st == null) return const SizedBox.shrink();
+                  final t = DateTime.fromMillisecondsSinceEpoch(((m['t'] as num?) ?? 0).toInt());
+                  const wd = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
+                  final hh = t.hour % 12 == 0 ? 12 : t.hour % 12;
+                  final when = '${wd[t.weekday - 1]}، ${t.day} ${Sky.months[t.month - 1]} $hh:${t.minute.toString().padLeft(2, '0')} ${t.hour < 12 ? 'ص' : 'م'}';
+                  return _li(
+                    title: ks.isNotEmpty ? fillTemplate(st.title, ks.first, friends: ks.sublist(1), dad: f.dad, mom: f.mom) : st.title.replaceAll('{n}', '…'),
+                    sub: '${ks.isEmpty ? '—' : ks.map((k) => k.name).join(' و')} · $when · ${m['role'] == 'child' ? 'جهاز الطفل' : 'جوال وليّ الأمر'}',
+                  );
+                }(),
+          ]),
         ),
         if (f.log.isNotEmpty || f.act.isNotEmpty) ...[
-          const SectionTitle('قراءات هذا الجوال'),
+          const SizedBox(height: 16),
           SoftCard(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Text('قراءات هذا الجوال', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.6)),
+              const SizedBox(height: 8),
               Text('قصص وألعاب انحسبت من جوالك (${Learn.ar(f.log.length)} قصة · ${Learn.ar(f.act.length)} لعبة). لو كنت تتصفح بس، امسحها عشان ما تنحسب على العيال.',
-                  style: const TextStyle(color: C.soft, height: 1.5, fontWeight: FontWeight.w600)),
-              const SizedBox(height: 10),
-              OutlinedButton(onPressed: f.clearMine, child: const Text('مسح قراءات هذا الجوال', style: TextStyle(fontWeight: FontWeight.w800))),
+                  style: const TextStyle(color: C.soft, height: 1.6, fontSize: 15)),
+              const SizedBox(height: 12),
+              _alt('مسح قراءات هذا الجوال', f.clearMine),
             ]),
           ),
         ],
-        const SizedBox(height: 4),
-        Text('تصنيفات القصص المقروءة: ${logs.map((e) => byId[e['s']]).whereType<Story>().map((s) => Tonight.catOf(s).$2).toSet().join(' ')}', textAlign: TextAlign.center, style: const TextStyle(color: C.soft, fontSize: 13)),
       ],
     );
   }
+
+  /// .li في الويب: سطر بعنوان عريض وتحته وصف، وخط فاصل
+  Widget _li({Widget? lead, required String title, required String sub, Widget? trail}) => Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFEEEEEE)))),
+        child: Row(children: [
+          if (lead != null) ...[lead, const SizedBox(width: 12)],
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, height: 1.6)),
+              Text(sub, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.soft, height: 1.6)),
+            ]),
+          ),
+          if (trail != null) ...[const SizedBox(width: 12), trail],
+        ]),
+      );
+
+  /// .btn.alt في الويب
+  Widget _alt(String t, VoidCallback onTap) => Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFF6E3CF))),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+            child: Text(t, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFC9650C), fontSize: 19, fontWeight: FontWeight.w700)),
+          ),
+        ),
+      );
 }

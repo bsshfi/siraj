@@ -16,11 +16,11 @@ adb shell am start -n com.wamdarc.siraj/.MainActivity
 seen=""
 for i in $(seq 1 400); do
   sleep 1
-  for n in $(adb logcat -d -s flutter | grep -o 'SIRAJSHOT [a-z0-9_-]*' | awk '{print $2}'); do
+  for n in $(timeout 20 adb logcat -d -s flutter | grep -o 'SIRAJSHOT [a-z0-9_-]*' | awk '{print $2}'); do
     case " $seen " in *" $n "*) continue;; esac
     seen="$seen $n"
     [ "$n" = "done" ] && break 2
-    adb exec-out screencap -p > "shots/$n.png"
+    timeout 20 adb exec-out screencap -p > "shots/$n.png"
   done
 done
 echo "captured:$seen"

@@ -9,20 +9,22 @@ import '../learn.dart';
 import '../nav.dart';
 import '../sky.dart';
 import '../theme.dart';
+import '../widgets/stk.dart';
 import '../tonight_logic.dart';
 import '../widgets/common.dart';
 import 'kid_editor.dart';
 
 /// تبويب "أنا" = "سمائي" في الويب: غرفتي، إنجازاتي، عائلتي، لوحة الشرف، تقويم الشهر، الكوكبة، الهدايا، ألبوم الملصقات
 class MeScreen extends StatefulWidget {
-  const MeScreen({super.key});
+  /// جزء واحد بس (يستخدمه تبويب الوالدين): 'family' أو 'honor'
+  final String? part;
+  const MeScreen({super.key, this.part});
   @override
   State<MeScreen> createState() => _MeScreenState();
 }
 
 class _MeScreenState extends State<MeScreen> {
   final f = Family.I;
-  int _k = 0;
 
   @override
   void initState() {
@@ -234,65 +236,100 @@ class _MeScreenState extends State<MeScreen> {
     final pct = next != null ? ((stars - prevStars) / ((next['stars'] as num) - prevStars)).clamp(.06, 1.0).toDouble() : 1.0;
     final stk = Sky.events(k).map((e) => (e['st'] as (String, String)).$1).toList();
     final board = stk.length > 8 ? stk.sublist(stk.length - 8) : stk;
-    return SoftCard(
+    // .card.room في الويب
+    return Container(
       padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(begin: Alignment(-.34, -1), end: Alignment(.34, 1), colors: [Colors.white, Color(0xFFF6F0FF)]),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: const Color(0xF2FFFFFF)),
+        boxShadow: const [BoxShadow(color: Color(0x1C50628A), blurRadius: 28, offset: Offset(0, 10))],
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Expanded(child: Text('غرفة ${k.name} 🏠', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
+          Expanded(child: Text('غرفة ${k.name} 🏠', style: const TextStyle(fontSize: 18.7, fontWeight: FontWeight.w700))),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: const Color(0xFFFFF6D6), borderRadius: BorderRadius.circular(14)),
-            child: Text('⭐ ${Learn.ar(stars)}', style: const TextStyle(fontWeight: FontWeight.w800)),
+            padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 12, 4),
+            decoration: BoxDecoration(color: const Color(0xFFFFF3C9), borderRadius: BorderRadius.circular(999)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const StkIcon('star', size: 24),
+              const SizedBox(width: 6),
+              Text(Learn.ar(stars), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF8A5A00), height: 1.6)),
+            ]),
           ),
         ]),
         const SizedBox(height: 10),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18),
-          child: AspectRatio(
-            aspectRatio: 360 / 240,
-            child: LayoutBuilder(builder: (_, box) {
-              final s = box.maxWidth / 360;
-              return Stack(children: [
-                Positioned.fill(child: SvgPicture.string(Sky.roomSvg(stars), fit: BoxFit.fill)),
-                if (board.isEmpty)
-                  Positioned(left: 230 * s, top: 46 * s, width: 90 * s, child: Text('لوحة ملصقاتي', textAlign: TextAlign.center, style: TextStyle(fontSize: 11 * s, color: const Color(0xFFB08560))))
-                else
-                  for (var i = 0; i < board.length; i++)
-                    Positioned(left: (235 + (i % 4) * 22) * s, top: (30 + (i ~/ 4) * 24) * s, child: Text(board[i], style: TextStyle(fontSize: 16 * s, height: 1))),
-                Positioned(left: 130 * s, top: 128 * s, width: 70 * s, height: 80 * s, child: KidAvatar(kid: k)),
-              ]);
-            }),
+        Container(
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x265A46AA), blurRadius: 18, offset: Offset(0, 8))]),
+          foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white, width: 2)),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: AspectRatio(
+              aspectRatio: 360 / 240,
+              child: LayoutBuilder(builder: (_, box) {
+                final s = box.maxWidth / 360;
+                return Stack(children: [
+                  Positioned.fill(child: SvgPicture.string(Sky.roomSvg(stars), fit: BoxFit.fill)),
+                  if (board.isEmpty)
+                    Positioned(left: 230 * s, top: 46 * s, width: 90 * s, child: Text('لوحة ملصقاتي', textAlign: TextAlign.center, style: TextStyle(fontSize: 11 * s, color: const Color(0xFFB08560))))
+                  else
+                    for (var i = 0; i < board.length; i++)
+                      Positioned(left: (235 + (i % 4) * 22) * s, top: (30 + (i ~/ 4) * 24) * s, child: Text(board[i], style: TextStyle(fontSize: 16 * s, height: 1))),
+                  Positioned(left: 130 * s, top: 128 * s, width: 70 * s, height: 80 * s, child: KidAvatar(kid: k)),
+                ]);
+              }),
+            ),
           ),
         ),
         const SizedBox(height: 10),
-        Text(next != null ? '${Learn.ar((next['stars'] as num) - stars)} ${(next['stars'] as num) - stars == 1 ? 'نجمة' : 'نجوم'} وينفتح لك ${next['name']} 🎁' : '🏆 غرفتك كاملة! أنت بطل القراءة',
-            style: const TextStyle(fontWeight: FontWeight.w800)),
+        Text.rich(
+          next != null
+              ? TextSpan(children: [
+                  TextSpan(text: '${Learn.ar((next['stars'] as num) - stars)} ${(next['stars'] as num) - stars == 1 ? 'نجمة' : 'نجوم'} وينفتح لك '),
+                  TextSpan(text: next['name'].toString(), style: const TextStyle(fontWeight: FontWeight.w900)),
+                  const TextSpan(text: ' 🎁'),
+                ])
+              : const TextSpan(text: '🏆 غرفتك كاملة! أنت بطل القراءة'),
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF3B2E8C)),
+        ),
         const SizedBox(height: 6),
-        ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: pct, minHeight: 9, color: C.orange, backgroundColor: const Color(0xFFF0F3F9))),
-        const SizedBox(height: 10),
+        Container(
+          height: 10,
+          decoration: BoxDecoration(color: const Color(0xFFEDE6FF), borderRadius: BorderRadius.circular(9)),
+          alignment: AlignmentDirectional.centerStart,
+          child: FractionallySizedBox(
+            widthFactor: pct,
+            child: Container(decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFB547), Color(0xFFFF7AB6)]), borderRadius: BorderRadius.circular(9))),
+          ),
+        ),
+        const SizedBox(height: 12),
         GridView.count(
           crossAxisCount: 4,
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 8,
           crossAxisSpacing: 8,
-          childAspectRatio: .85,
+          childAspectRatio: 76.75 / 72,
           children: [
             for (final it in items)
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(color: stars >= (it['stars'] as num) ? const Color(0xFFF5EFFF) : const Color(0xFFF4F7FC), borderRadius: BorderRadius.circular(14)),
-                child: Column(children: [
-                  Expanded(child: Opacity(opacity: stars >= (it['stars'] as num) ? 1 : .35, child: SvgPicture.string(Sky.itemSvg(it)))),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(stars >= (it['stars'] as num) ? it['name'].toString() : '🔒 ${Learn.ar(it['stars'])} ⭐', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
-                  ),
-                ]),
-              ),
+              () {
+                final on = stars >= (it['stars'] as num);
+                Widget c = Container(
+                  padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                  decoration: BoxDecoration(color: on ? const Color(0xFFFFF6EA) : const Color(0xFFF6F3FF), borderRadius: BorderRadius.circular(14)),
+                  child: Column(children: [
+                    SizedBox(width: 52, height: 44, child: SvgPicture.string(Sky.itemSvg(it))),
+                    const SizedBox(height: 2),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(on ? it['name'].toString() : '🔒 ${Learn.ar(it['stars'])} ⭐', textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.3))),
+                  ]),
+                );
+                if (!on) c = Opacity(opacity: .5, child: ColorFiltered(colorFilter: const ColorFilter.matrix([.2126, .7152, .0722, 0, 0, .2126, .7152, .0722, 0, 0, .2126, .7152, .0722, 0, 0, 0, 0, 0, 1, 0]), child: c));
+                return c;
+              }(),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 10),
         Text('كل ليلة تقرأ فيها قصة = نجمة ⭐ والملصقات اللي تجمعها تتعلّق على لوحتك (${Learn.ar(got)} من ${Learn.ar(items.length)})', style: const TextStyle(color: C.soft, fontSize: 12.5)),
       ]),
     );
@@ -346,14 +383,15 @@ class _MeScreenState extends State<MeScreen> {
       for (final k in f.kids) (k, k.id, false),
     ];
     if (members.isEmpty) return const SizedBox();
+    // .card.famstrip في الويب
     return SoftCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const Text('👨‍👩‍👧‍👦 عائلتي', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+        const Text('👨‍👩‍👧‍👦 عائلتي', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         SizedBox(
-          height: 128,
-          child: ListView(scrollDirection: Axis.horizontal, children: [
+          height: 123,
+          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.all(2), children: [
             for (final m in members)
               () {
                 final can = f.isParent || me.contains(m.$2);
@@ -369,24 +407,28 @@ class _MeScreenState extends State<MeScreen> {
                           }
                         },
                   child: Container(
-                    width: 84,
+                    width: 78,
                     margin: const EdgeInsetsDirectional.only(end: 8),
-                    padding: const EdgeInsets.all(6),
+                    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
                     decoration: BoxDecoration(
-                      color: me.contains(m.$2) ? const Color(0xFFFFF1E2) : const Color(0xFFF4F7FC),
+                      color: me.contains(m.$2) ? const Color(0xFFFFF1E2) : Colors.white,
                       borderRadius: BorderRadius.circular(18),
-                      border: me.contains(m.$2) ? Border.all(color: C.orange, width: 2) : null,
+                      border: Border.all(color: me.contains(m.$2) ? C.orange : const Color(0xFFF0ECF7), width: 2),
                     ),
-                    child: Column(children: [
-                      Expanded(child: KidAvatar(kid: m.$1)),
-                      FittedBox(fit: BoxFit.scaleDown, child: Text(m.$1.name, style: const TextStyle(fontWeight: FontWeight.w800))),
-                      Text(m.$3 ? (m.$2 == 'dad' ? '👨' : '👩') : '⭐ ${Learn.ar(f.monthNights(m.$1))}${can ? ' ✏️' : ''}', style: const TextStyle(fontSize: 12)),
+                    child: Stack(children: [
+                      Column(children: [
+                        Expanded(child: KidAvatar(kid: m.$1)),
+                        FittedBox(fit: BoxFit.scaleDown, child: Text(m.$1.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, height: 1.6))),
+                        Text(m.$3 ? (m.$2 == 'dad' ? '👨' : '👩') : '⭐ ${Learn.ar(f.monthNights(m.$1))}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: C.soft)),
+                      ]),
+                      if (can) const PositionedDirectional(top: 0, end: 4, child: Text('✏️', style: TextStyle(fontSize: 12))),
                     ]),
                   ),
                 );
               }(),
           ]),
         ),
+        const SizedBox(height: 6),
         Text(f.isParent ? 'اضغط أي شخصية تعدّلها. النجوم = ليالي القراءة هالشهر.' : 'تقدر تغيّر شكلك أنت ✏️', style: const TextStyle(color: C.soft, fontSize: 12.5)),
       ]),
     );
@@ -396,38 +438,54 @@ class _MeScreenState extends State<MeScreen> {
     final kids = f.kids;
     if (kids.isEmpty) return const SizedBox();
     final (out, st) = Sky.titlesFor(kids, Sky.weekStart());
+    // .card.honor في الويب
     return SoftCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         const Text.rich(TextSpan(children: [
-          TextSpan(text: '🏆 لوحة شرف العائلة  ', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
-          TextSpan(text: 'هذا الأسبوع', style: TextStyle(fontSize: 13, color: C.soft, fontWeight: FontWeight.w700)),
-        ])),
+          TextSpan(text: '🏆 لوحة شرف العائلة '),
+          TextSpan(text: 'هذا الأسبوع', style: TextStyle(fontSize: 12, color: C.soft)),
+        ]), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         for (final (k, s) in st)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+          Container(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+            decoration: BoxDecoration(color: const Color(0xFFFFFBF2), borderRadius: BorderRadius.circular(16)),
             child: Row(children: [
               KidFace(kid: k, size: 46),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(k.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  Text(k.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, height: 1.6)),
                   Wrap(spacing: 6, runSpacing: 4, children: [
-                    if ((out[k.id] ?? []).isEmpty) const Text('كمّل وتاخذ لقب ✨', style: TextStyle(color: C.soft, fontSize: 13, fontStyle: FontStyle.italic)),
+                    if ((out[k.id] ?? []).isEmpty) const Text('كمّل وتاخذ لقب ✨', style: TextStyle(color: C.soft, fontSize: 12, fontStyle: FontStyle.italic)),
                     for (final t in out[k.id] ?? [])
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(color: const Color(0xFFFFF1C9), borderRadius: BorderRadius.circular(10)),
-                        child: Text('${t.$1} ${t.$2}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12.5)),
+                        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE27A), Color(0xFFFFB347)]), borderRadius: BorderRadius.circular(999)),
+                        child: Text('${t.$1} ${t.$2}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: Color(0xFF6B3F00))),
                       ),
                   ]),
-                  Text('📖 ${Learn.ar(s['nights'])} ليالٍ · 🤲 ${Learn.ar(s['adhkar'])} · 🔤 ${Learn.ar(s['en'])} · 🪐 ${Learn.ar(s['space'])}', style: const TextStyle(color: C.soft, fontSize: 12.5)),
+                  const SizedBox(height: 2),
+                  Text('📖 ${Learn.ar(s['nights'])} ليالٍ · 🤲 ${Learn.ar(s['adhkar'])} · 🔤 ${Learn.ar(s['en'])} · 🪐 ${Learn.ar(s['space'])}', style: const TextStyle(color: C.soft, fontSize: 12)),
                 ]),
               ),
             ]),
           ),
-        OutlinedButton(onPressed: _badges, child: const Text('🎖️ شارات الإنجازات', style: TextStyle(fontWeight: FontWeight.w800))),
+        const SizedBox(height: 4),
+        Material(
+          color: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: Color(0xFFF6E3CF))),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: _badges,
+            child: const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+              child: Text('🎖️ شارات الإنجازات', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFC9650C), fontSize: 19, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ),
       ]),
     );
   }
@@ -481,7 +539,8 @@ class _MeScreenState extends State<MeScreen> {
       streak++;
     }
     final goal = ns >= 20 ? '🏆 ${gx(k, 'بطل', 'بطلة')} الشهر!' : ns >= 10 ? '🥈 قربت من البطولة!' : '🎯 هدف الشهر: ٢٠ ليلة';
-    final cells = <Widget>[for (final w in ['سبت', 'أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع']) Center(child: Text(w, style: const TextStyle(fontSize: 11, color: C.soft, fontWeight: FontWeight.w800)))];
+    // .month في الويب: بطاقة بنفسجية غامقة، تقويم بخلايا مربعة
+    final cells = <Widget>[for (final w in ['سبت', 'أحد', 'إثن', 'ثلا', 'أرب', 'خمي', 'جمع']) Center(child: Opacity(opacity: .7, child: Text(w, style: const TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.w800))))];
     for (var i = 0; i < pre; i++) {
       cells.add(const SizedBox());
     }
@@ -497,46 +556,90 @@ class _MeScreenState extends State<MeScreen> {
       }
       best ??= stk.isNotEmpty ? stk.last : null;
       final main = story ? '⭐' : best != null ? best.$1 : today ? '🌙' : '';
+      final more = es.length > 2 ? es.length - (story ? 2 : 1) : 0;
       cells.add(GestureDetector(
         onTap: fut ? null : () => es.isNotEmpty ? _dayInfo(k, key(d), ev) : _emptyDay(k, today),
-        child: Container(
-          decoration: BoxDecoration(
-            color: story ? const Color(0xFF2C2F5C) : es.isNotEmpty ? const Color(0xFFF3EEFF) : fut ? Colors.transparent : const Color(0xFFF4F7FC),
-            borderRadius: BorderRadius.circular(10),
-            border: today ? Border.all(color: C.orange, width: 2) : null,
+        child: Opacity(
+          opacity: fut ? .35 : 1,
+          child: Container(
+            decoration: BoxDecoration(
+              color: story ? null : es.isNotEmpty ? const Color(0x26FFFFFF) : const Color(0x12FFFFFF),
+              gradient: story ? const RadialGradient(center: Alignment(0, -.1), colors: [Color(0xFF7B5CE6), Color(0xFF4A33A8)]) : null,
+              borderRadius: BorderRadius.circular(12),
+              border: story ? Border.all(color: const Color(0xFFFFD93D), width: 2) : null,
+              boxShadow: [
+                if (today) const BoxShadow(color: Colors.white, spreadRadius: 3),
+                if (story) const BoxShadow(color: Color(0x55FFD93D), blurRadius: 12),
+              ],
+            ),
+            child: Stack(children: [
+              Positioned(top: 2, right: 5, child: Opacity(opacity: .75, child: Text('$d', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Colors.white)))),
+              if (main.isNotEmpty) Center(child: Text(main, style: const TextStyle(fontSize: 20, height: 1))),
+              if (story && best != null) Positioned(bottom: 1, left: 2, child: Text(best.$1, style: const TextStyle(fontSize: 11))),
+              if (more > 0)
+                Positioned(
+                  bottom: 2,
+                  right: 3,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
+                    child: Text('+$more', style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Color(0xFF5B4BDB))),
+                  ),
+                ),
+            ]),
           ),
-          child: Stack(children: [
-            Positioned(top: 2, right: 4, child: Text(Learn.ar(d), style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: story ? Colors.white70 : fut ? const Color(0xFFC9D2E3) : C.soft))),
-            if (main.isNotEmpty) Center(child: Padding(padding: const EdgeInsets.only(top: 6), child: Text(main, style: const TextStyle(fontSize: 16)))),
-            if (story && best != null) Positioned(bottom: 0, left: 2, child: Text(best.$1, style: const TextStyle(fontSize: 10))),
-          ]),
         ),
       ));
     }
     Widget stat(String n, String l) => Expanded(
           child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            decoration: BoxDecoration(color: const Color(0xFFF4F7FC), borderRadius: BorderRadius.circular(14)),
-            child: Column(children: [Text(n, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)), Text(l, style: const TextStyle(fontSize: 12, color: C.soft, fontWeight: FontWeight.w700))]),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+            decoration: BoxDecoration(color: const Color(0x14FFFFFF), borderRadius: BorderRadius.circular(14)),
+            child: Column(children: [
+              Text(n, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Color(0xFFFFD93D), height: 1.7)),
+              Opacity(opacity: .85, child: Text(l, style: const TextStyle(fontSize: 12, color: Colors.white))),
+            ]),
           ),
         );
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Text('🗓 ${Sky.months[m - 1]}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-        const Spacer(),
-        Text(goal, style: const TextStyle(fontWeight: FontWeight.w800, color: C.purple, fontSize: 13.5)),
+    return Container(
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2A2066), Color(0xFF3B2A7A)]), borderRadius: BorderRadius.circular(22)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Text('📅 ${Sky.months[m - 1]}', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Colors.white)),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(12)),
+            child: Text(goal, style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFFFE27A), fontSize: 13)),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: [stat('$ns', '⭐ ليلة'), const SizedBox(width: 8), stat('${inMonth.length}', '🎁 ملصق'), const SizedBox(width: 8), stat('$streak', '🔥 متتالية')]),
+        const SizedBox(height: 10),
+        Container(
+          height: 16,
+          decoration: BoxDecoration(color: const Color(0x1AFFFFFF), borderRadius: BorderRadius.circular(10)),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(children: [
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: FractionallySizedBox(
+                widthFactor: (ns / days).clamp(0.0, 1.0),
+                alignment: Alignment.centerLeft,
+                child: Container(decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFFFD93D), Color(0xFFFF9F1C)]), borderRadius: BorderRadius.circular(10))),
+              ),
+            ),
+            Center(child: Text('$ns من $days', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF2B2350), height: 1.4))),
+          ]),
+        ),
+        const SizedBox(height: 10),
+        GridView.count(crossAxisCount: 7, shrinkWrap: true, padding: EdgeInsets.zero, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 5, crossAxisSpacing: 5, children: cells),
+        const SizedBox(height: 10),
+        Opacity(opacity: .85, child: Text('👆 اضغط أي يوم وشوف وش ${gx(k, 'كسبت', 'كسبتي')} فيه', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 13))),
       ]),
-      const SizedBox(height: 8),
-      Row(children: [stat(Learn.ar(ns), '⭐ ليلة'), stat(Learn.ar(inMonth.length), '🎁 ملصق'), stat(Learn.ar(streak), '🔥 متتالية')]),
-      const SizedBox(height: 8),
-      ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: ns / days, minHeight: 9, color: C.purple, backgroundColor: const Color(0xFFF0F3F9))),
-      Text('${Learn.ar(ns)} من ${Learn.ar(days)}', textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, color: C.soft)),
-      const SizedBox(height: 6),
-      GridView.count(crossAxisCount: 7, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 4, crossAxisSpacing: 4, children: cells),
-      const SizedBox(height: 6),
-      Text('👆 اضغط أي يوم وشوف وش ${gx(k, 'كسبت', 'كسبتي')} فيه', textAlign: TextAlign.center, style: const TextStyle(color: C.soft, fontSize: 13)),
-    ]);
+    );
   }
 
   Widget _skyCard(Kid k) {
@@ -551,108 +654,154 @@ class _MeScreenState extends State<MeScreen> {
     final got = Sky.allStickers.where((s) => have.containsKey(s.$1)).length;
     final canEdit = k.id.isNotEmpty && (f.isParent || f.devKids.contains(k.id) || f.isChild);
     Widget chip(String t) => Container(
-          margin: const EdgeInsetsDirectional.only(end: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-          decoration: BoxDecoration(color: const Color(0xFFF3EEFF), borderRadius: BorderRadius.circular(12)),
-          child: Text(t, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
+          child: Text(t, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
         );
+    Widget sub(String t) => Padding(padding: const EdgeInsets.only(top: 14, bottom: 8), child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)));
+    // .card.skycard في الويب
     return SoftCard(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          SizedBox(width: 76, height: 104, child: KidAvatar(kid: k)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('سماء ${k.name}', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 4),
-              Row(children: [chip('⭐ ${Learn.ar(n)}'), chip('✨ ${Learn.ar(done)}'), chip('🎁 ${Learn.ar(ev.length)}')]),
-            ]),
-          ),
-          if (canEdit) TextButton(onPressed: () => _edit(k, self: !f.isParent), child: const Text('✏️ غيّر شكلي', style: TextStyle(fontWeight: FontWeight.w800))),
-        ]),
-        const SizedBox(height: 10),
-        _month(k, ev),
-        const SizedBox(height: 14),
-        ClipRRect(borderRadius: BorderRadius.circular(18), child: AspectRatio(aspectRatio: 1.5, child: SvgPicture.string(Sky.skySvg(done, cur), fit: BoxFit.fill))),
-        const SizedBox(height: 6),
-        Text('$name · ${Learn.ar(cur)}/٧', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, color: C.purple)),
-        Text(cur == 0 && n > 0 ? 'بدأت كوكبة جديدة! 🌟' : 'باقي ${Learn.ar(left)} ${left == 1 ? 'قصة' : 'قصص'} وتكتمل الكوكبة، و${gx(k, 'تفتح', 'تفتحين')} هدية جديدة 🎁',
-            textAlign: TextAlign.center, style: const TextStyle(color: C.soft, fontWeight: FontWeight.w600)),
-        if (done > 0) ...[
-          const SizedBox(height: 8),
-          Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
-            for (var i = 0; i < done; i++)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(color: const Color(0xFF2C2F5C), borderRadius: BorderRadius.circular(12)),
-                child: Text('✨ ${Sky.consts[i % Sky.consts.length]}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 12.5)),
-              ),
-          ]),
-        ],
-        const SizedBox(height: 14),
-        Text('هدايا ${k.name} 🎁', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        GridView.count(
-          crossAxisCount: 4,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: .9,
-          children: [
-            for (var i = 0; i < Sky.acc.length; i++)
-              GestureDetector(
-                onTap: () => _accInfo(k, i),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: (k.av?['acc'] ?? '') == Sky.acc[i]['id'] ? const Color(0xFFFFF1E2) : i < done ? const Color(0xFFF5EFFF) : const Color(0xFFF4F7FC),
-                    borderRadius: BorderRadius.circular(16),
-                    border: (k.av?['acc'] ?? '') == Sky.acc[i]['id'] ? Border.all(color: C.orange, width: 2) : null,
-                  ),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Stack(children: [
-                      Opacity(opacity: i < done ? 1 : .35, child: Text(Sky.acc[i]['icon'].toString(), style: const TextStyle(fontSize: 28))),
-                      if (i >= done) const Positioned(bottom: 0, right: 0, child: Text('🔒', style: TextStyle(fontSize: 12))),
-                    ]),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(i < done ? Sky.acc[i]['name'].toString() : 'باقي ${Learn.ar(((i + 1) * 7 - n).clamp(0, 999))}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800)),
-                    ),
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+          decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFEFEAFF), Color(0xFFFFE9F3)]), borderRadius: BorderRadius.circular(20)),
+          child: Stack(children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Transform.translate(offset: const Offset(0, 2), child: SizedBox(width: 90, height: 133, child: KidAvatar(kid: k))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('سماء ${k.name}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.6)),
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 6, runSpacing: 6, children: [chip('⭐ $n'), chip('✨ $done'), chip('🎁 ${ev.length}')]),
                   ]),
                 ),
               ),
+            ]),
+            if (canEdit)
+              Positioned(
+                top: 0,
+                left: 0,
+                child: GestureDetector(
+                  onTap: () => _edit(k, self: !f.isParent),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(color: const Color(0xFFF2EFFC), borderRadius: BorderRadius.circular(12)),
+                    child: const Text('✏️ غيّر شكلي', style: TextStyle(color: C.orange, fontWeight: FontWeight.w700, fontSize: 15)),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+        _month(k, ev),
+        const SizedBox(height: 12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(18),
+          child: Stack(children: [
+            AspectRatio(aspectRatio: 323 / 215, child: SvgPicture.string(Sky.skySvg(done, cur), fit: BoxFit.fill)),
+            Positioned(
+              bottom: 10,
+              right: 12,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                decoration: BoxDecoration(color: const Color(0x99120F33), borderRadius: BorderRadius.circular(10)),
+                child: Text('$name · $cur/7', style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFFFFE27A), fontSize: 15)),
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        Text(cur == 0 && n > 0 ? 'بدأت كوكبة جديدة! 🌟' : 'باقي $left ${left == 1 ? 'قصة' : 'قصص'} وتكتمل الكوكبة، و${gx(k, 'تفتح', 'تفتحين')} هدية جديدة 🎁',
+            textAlign: TextAlign.center, style: const TextStyle(color: C.soft, fontSize: 15)),
+        if (done > 0) ...[
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 6, children: [
+            for (var i = 0; i < done; i++)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(10)),
+                child: Text('✨ ${Sky.consts[i % Sky.consts.length]}', style: const TextStyle(color: Color(0xFFB4630E), fontWeight: FontWeight.w700, fontSize: 13)),
+              ),
+          ]),
+        ],
+        sub('هدايا ${k.name} 🎁'),
+        GridView.count(
+          crossAxisCount: 4,
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          childAspectRatio: 74.75 / 87,
+          children: [
+            for (var i = 0; i < Sky.acc.length; i++)
+              () {
+                final on = (k.av?['acc'] ?? '') == Sky.acc[i]['id'], open = i < done;
+                return GestureDetector(
+                  onTap: () => _accInfo(k, i),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                    decoration: BoxDecoration(
+                      color: on ? const Color(0xFFFFF8D6) : const Color(0xFFF6F3FF),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: on ? const Color(0xFFFFD23F) : Colors.transparent, width: 3),
+                    ),
+                    child: Stack(children: [
+                      Center(
+                        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Opacity(
+                            opacity: open ? 1 : .35,
+                            child: open
+                                ? Text(Sky.acc[i]['icon'].toString(), style: const TextStyle(fontSize: 26))
+                                : ColorFiltered(
+                                    colorFilter: const ColorFilter.matrix([.2126, .7152, .0722, 0, 0, .2126, .7152, .0722, 0, 0, .2126, .7152, .0722, 0, 0, 0, 0, 0, 1, 0]),
+                                    child: Text(Sky.acc[i]['icon'].toString(), style: const TextStyle(fontSize: 26)),
+                                  ),
+                          ),
+                          const SizedBox(height: 2),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(open ? Sky.acc[i]['name'].toString() : 'باقي ${((i + 1) * 7 - n).clamp(0, 999)}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: C.soft)),
+                          ),
+                        ]),
+                      ),
+                      if (!open) const Positioned(top: 0, right: 2, child: Text('🔒', style: TextStyle(fontSize: 14))),
+                    ]),
+                  ),
+                );
+              }(),
           ],
         ),
-        const SizedBox(height: 14),
-        Text('ألبوم الملصقات (${Learn.ar(got)}/${Learn.ar(Sky.allStickers.length)}) 📒', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
+        sub('ألبوم الملصقات ($got/${Sky.allStickers.length}) 📒'),
         GridView.count(
           crossAxisCount: 6,
           shrinkWrap: true,
+          padding: EdgeInsets.zero,
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: 6,
           crossAxisSpacing: 6,
           children: [
             for (var i = 0; i < Sky.allStickers.length; i++)
-              GestureDetector(
-                onTap: () => _stkInfo(k, i, ev),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: have.containsKey(Sky.allStickers[i].$1) ? Colors.white : const Color(0xFFF0F3F9),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Sky.allStickers[i].$2 == 'l' ? const Color(0xFFFFC233) : Sky.allStickers[i].$2 == 'r' ? const Color(0xFFB57BEA) : const Color(0xFFE3E8F1),
-                      width: Sky.allStickers[i].$2 == 'c' ? 1 : 2,
+              () {
+                final e = Sky.allStickers[i], h = have[e.$1] ?? 0, t = e.$2;
+                return GestureDetector(
+                  onTap: () => _stkInfo(k, i, ev),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: h == 0 ? const Color(0xFFF6F3FF) : t == 'r' ? const Color(0xFFF0E6FF) : t == 'l' ? const Color(0xFFFFF4CC) : const Color(0xFFF6F3FF),
+                      borderRadius: BorderRadius.circular(12),
+                      border: h > 0 && t != 'c' ? Border.all(color: t == 'r' ? const Color(0xFF9B6BF2) : const Color(0xFFFFB800), width: 2) : null,
                     ),
+                    child: Stack(children: [
+                      Center(child: Text(h > 0 ? e.$1 : '?', style: TextStyle(fontSize: h > 0 ? 24 : 16, color: const Color(0xFFCFC8E8), height: 1))),
+                      if (h > 1) Positioned(bottom: 0, left: 2, child: Text('×$h', style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: C.soft))),
+                    ]),
                   ),
-                  child: Stack(children: [
-                    Center(child: Text(have.containsKey(Sky.allStickers[i].$1) ? Sky.allStickers[i].$1 : '?', style: TextStyle(fontSize: have.containsKey(Sky.allStickers[i].$1) ? 22 : 16, color: C.soft, fontWeight: FontWeight.w800))),
-                    if ((have[Sky.allStickers[i].$1] ?? 0) > 1)
-                      Positioned(bottom: 1, left: 3, child: Text('×${Learn.ar(have[Sky.allStickers[i].$1]!)}', style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: C.purple))),
-                  ]),
-                ),
-              ),
+                );
+              }(),
           ],
         ),
         const SizedBox(height: 6),
@@ -663,28 +812,23 @@ class _MeScreenState extends State<MeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final kids = _kids;
-    if (_k >= kids.length) _k = 0;
-    final k = kids[_k];
+    if (widget.part == 'family') return _family();
+    if (widget.part == 'honor') return _honor();
+    // نفس الويب: غرف كل العيال، بعدها عائلتي ولوحة الشرف، وبعدها سماء كل طفل
+    final kids = _kids.where((k) => k.id.isNotEmpty).toList();
+    final all = kids.isEmpty ? _kids : kids;
     return TabPage(
       title: 'سمائي',
       id: 'me',
-      subtitle: k.isGirl ? 'نجومك وهداياك يا بطلة ⭐' : 'نجومك وهداياك يا بطل ⭐',
-      trailing: IconButton.filledTonal(
-        onPressed: () => Nav.go(0),
-        style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: .85)),
-        icon: const Text('🌙', style: TextStyle(fontSize: 20)),
-      ),
       children: [
-        if (kids.length > 1) ...[Pills(items: kids.map((e) => e.name).toList(), index: _k, onTap: (i) => setState(() => _k = i)), const SizedBox(height: 12)],
-        if (k.id.isNotEmpty) ...[_room(k), const SizedBox(height: 12)],
-        if (f.isChild && k.id.isNotEmpty) ...[_ach(k), const SizedBox(height: 12)],
-        if (Family.I.fam['reward'] is Map && k.id.isNotEmpty) ...[_reward(k), const SizedBox(height: 12)],
+        for (final k in kids) ...[_room(k), const SizedBox(height: 16)],
+        if (f.isChild) for (final k in kids) ...[_ach(k), const SizedBox(height: 16)],
+        if (Family.I.fam['reward'] is Map) for (final k in kids) ...[_reward(k), const SizedBox(height: 16)],
         _family(),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         _honor(),
-        const SizedBox(height: 12),
-        _skyCard(k),
+        const SizedBox(height: 16),
+        for (final k in all) ...[_skyCard(k), const SizedBox(height: 16)],
       ],
     );
   }

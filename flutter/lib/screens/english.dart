@@ -140,25 +140,31 @@ class _EnglishSectionState extends State<EnglishSection> {
     _level ??= _defLevel();
     const lv = [('letters', '🔤', 'حروف', '٣-٥'), ('words', '🧩', 'كلمات', '٦-٨'), ('sent', '💬', 'جمل', '٦-٩'), ('adv', '🚀', 'متقدّم', '٩-١٢')];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        for (final l in lv)
-          Expanded(
-            child: GestureDetector(
-              onTap: () => setState(() => _level = l.$1),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(color: _level == l.$1 ? C.orange : Colors.white, borderRadius: BorderRadius.circular(18)),
-                child: Column(children: [
-                  Text(l.$2, style: const TextStyle(fontSize: 22)),
-                  Text(l.$3, style: TextStyle(fontWeight: FontWeight.w800, color: _level == l.$1 ? Colors.white : C.ink)),
-                  Text(l.$4, style: TextStyle(fontSize: 11.5, color: _level == l.$1 ? Colors.white70 : C.soft)),
-                ]),
+      // .seg.enlv في الويب: شريط شفاف والمختار أبيض
+      Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: Colors.white.withValues(alpha: .5), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xF2FFFFFF))),
+        child: Row(children: [
+          for (final (i, l) in lv.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(
+              child: GestureDetector(
+                onTap: () => setState(() => _level = l.$1),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(color: _level == l.$1 ? Colors.white : Colors.transparent, borderRadius: BorderRadius.circular(14)),
+                  child: Column(children: [
+                    Text(l.$2, style: const TextStyle(fontSize: 22, height: 1.2)),
+                    Text(l.$3, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: _level == l.$1 ? C.orange : C.soft)),
+                    Opacity(opacity: .8, child: Text(l.$4, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: _level == l.$1 ? C.orange : C.soft))),
+                  ]),
+                ),
               ),
             ),
-          ),
-      ]),
+          ],
+        ]),
+      ),
       const SizedBox(height: 12),
       if (_level != 'letters') ...[_weekly(context), const SizedBox(height: 12)],
       if (_level == 'letters') _letters(context),
@@ -172,22 +178,31 @@ class _EnglishSectionState extends State<EnglishSection> {
     final r = En.read;
     if (r.isEmpty) return const SizedBox();
     final i = ((DateTime.now().millisecondsSinceEpoch / 864e5 + 4) / 7).floor() % r.length;
-    return SoftCard(
-      padding: const EdgeInsets.all(14),
+    // .card.weekly في الويب: بطاقة بنفسجية غامقة
+    return GestureDetector(
       onTap: () => _push(context, ReadingScreen(i: i)),
-      child: Row(children: [
-        Text(r[i]['e'].toString(), style: const TextStyle(fontSize: 40)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('🌙 قصة الأسبوع بالإنجليزي', style: TextStyle(fontSize: 12.5, color: C.purple, fontWeight: FontWeight.w800)),
-            Text(r[i]['t'].toString(), textDirection: TextDirection.ltr, style: _en(17)),
-            Text('اقرأها مع ${Family.I.dad} قبل النوم، ومعها الترجمة', style: const TextStyle(fontSize: 12.5, color: C.soft)),
-          ]),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A2D66), Color(0xFF4B3B8F)]),
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: const [BoxShadow(color: Color(0x1C50628A), blurRadius: 28, offset: Offset(0, 10))],
         ),
-      ]),
+        child: Row(children: [
+          Text(r[i]['e'].toString(), style: const TextStyle(fontSize: 40)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('🌙 قصة الأسبوع بالإنجليزي', style: TextStyle(fontSize: 12.5, color: Color(0xFFFFE9A8), fontWeight: FontWeight.w800)),
+              Align(alignment: AlignmentDirectional.centerStart, child: Text(r[i]['t'].toString(), textDirection: TextDirection.ltr, style: _en(18).copyWith(color: Colors.white, fontWeight: FontWeight.w700))),
+              Text('اقرأها مع ${Family.I.dad} قبل النوم، ومعها الترجمة', style: const TextStyle(fontSize: 12.5, color: Color(0xFFD9D5F2))),
+            ]),
+          ),
+        ]),
+      ),
     );
   }
+
 
   Widget _letters(BuildContext context) {
     final l = Learn.letters;
