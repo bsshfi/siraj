@@ -55,10 +55,11 @@ class _PlayLearnScreenState extends State<PlayLearnScreen> {
   Widget build(BuildContext context) {
     return TabPage(
       title: 'العب وتعلّم',
-      subtitle: _sec == 0 ? 'ألعاب تفكير وذكاء 🎮' : 'Let\'s learn English! 🔤',
+      id: 'learn',
       children: [
-        Pills(items: const ['🎮 ألعاب', '🔤 English'], index: _sec.clamp(0, 1), onTap: (i) => Nav.learn.value = i),
-        const SizedBox(height: 14),
+        // نفس ترتيب الويب: English أول (يمين) وبعده ألعاب
+        SubNav(items: const ['English', 'ألعاب'], icons: const ['abc', 'palette'], index: _sec >= 1 ? 0 : 1, onTap: (i) => Nav.learn.value = i == 0 ? 1 : 0),
+        const SizedBox(height: 12),
         if (_sec == 0) ..._games(context),
         if (_sec >= 1) const EnglishSection(),
       ],
@@ -158,109 +159,8 @@ class _PlayLearnScreenState extends State<PlayLearnScreen> {
   }
 
   /* ---------------- الألعاب ---------------- */
-  List<Widget> _games(BuildContext context) {
-    final rnd = math.Random();
-    void open(String title, List<QuizQ> qs, String act, {List<Color>? colors}) {
-      HapticFeedback.lightImpact();
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => QuizScreen(title: title, questions: qs, colors: colors, onDone: (s, n) => Family.I.logAct(act, s: title, score: s))));
-    }
-
-    List<QuizQ> listenGame() {
-      final all = Learn.words.values.expand((e) => e).toList()..shuffle(rnd);
-      return all.take(8).map((w) {
-        final wrong = (all.where((x) => x[0] != w[0]).toList()..shuffle(rnd)).take(3).map((x) => '${x[2]} ${x[1]}').toList();
-        return QuizQ(prompt: 'اسمع الكلمة واختر معناها', answer: '${w[2]} ${w[1]}', wrong: wrong, say: w[0], sayEn: true, big: '🎧');
-      }).toList();
-    }
-
-    List<QuizQ> letterGame() {
-      final l = [...Learn.letters]..shuffle(rnd);
-      return l.take(8).map((r) {
-        final wrong = (Learn.letters.where((x) => x[0] != r[0]).toList()..shuffle(rnd)).take(3).map((x) => x[0]).toList();
-        return QuizQ(prompt: 'بأي حرف تبدأ كلمة ${r[1]}؟', answer: r[0], wrong: wrong, big: r[3], say: r[1], sayEn: true);
-      }).toList();
-    }
-
-    List<QuizQ> flagGame() {
-      final cs = [...Learn.countries]..shuffle(rnd);
-      return cs.take(8).map((c) {
-        final pool = Learn.countries.where((x) => x['c'] != c['c'] && x['r'] == c['r']).toList()..shuffle(rnd);
-        final more = Learn.countries.where((x) => x['c'] != c['c']).toList()..shuffle(rnd);
-        final wrong = [...pool, ...more].map((x) => x['n'].toString()).toSet().take(3).toList();
-        return QuizQ(prompt: 'علم أي دولة هذا؟', answer: c['n'].toString(), wrong: wrong, big: Learn.flag(c['c'].toString()));
-      }).toList();
-    }
-
-    List<QuizQ> capitalGame() {
-      final cs = Learn.countries.where((c) => ['gcc', 'arab', 'europe'].contains(c['r'])).toList()..shuffle(rnd);
-      return cs.take(8).map((c) {
-        final wrong = (Learn.countries.where((x) => x['cap'] != c['cap']).toList()..shuffle(rnd)).take(3).map((x) => x['cap'].toString()).toList();
-        return QuizQ(prompt: 'وش عاصمة ${c['n']}؟', answer: c['cap'].toString(), wrong: wrong, big: Learn.flag(c['c'].toString()));
-      }).toList();
-    }
-
-    List<QuizQ> storyGame() {
-      final hero = currentHeroes().first;
-      final read = Library.stories.where((s) => s.value.isNotEmpty).toList()..shuffle(rnd);
-      final vals = Library.stories.map((s) => s.value).where((v) => v.isNotEmpty).toSet().toList();
-      return read.take(6).map((s) {
-        final wrong = (vals.where((v) => v != s.value).toList()..shuffle(rnd)).take(3).toList();
-        return QuizQ(prompt: 'قصة «${fillTemplate(s.title, hero)}» وش علّمتنا؟', answer: s.value, wrong: wrong, big: '📖');
-      }).toList();
-    }
-
-    final games = [
-      ('🎧', 'اسمع واختر', 'كلمات إنجليزي بالصوت', const Color(0xFF5B8DEF), () => open('اسمع واختر', listenGame(), 'en')),
-      ('🔤', 'أول حرف', 'بأي حرف تبدأ الكلمة؟', const Color(0xFFFF6B6B), () => open('أول حرف', letterGame(), 'en')),
-      ('🚩', 'لعبة الأعلام', 'اعرف الدولة من علمها', const Color(0xFF2FA36B), () => open('لعبة الأعلام', flagGame(), 'flags')),
-      ('🏙️', 'العواصم', 'وش عاصمة الدولة؟', const Color(0xFFF2851E), () => open('العواصم', capitalGame(), 'flags')),
-      ('📖', 'قيمة القصة', 'وش علّمتنا القصة؟', const Color(0xFF8B5CF6), () => open('قيمة القصة', storyGame(), 'quiz')),
-      ('🪐', 'اختبار الفضاء', 'كواكب ونجوم وقمر', const Color(0xFF3A3F78), () {
-        final qs = [...Learn.spaceQuiz]..shuffle(rnd);
-        open('اختبار الفضاء', qs.take(6).map((r) => QuizQ(prompt: r[0], answer: r[1], wrong: r.sublist(2), big: '🪐')).toList(), 'space',
-            colors: const [C.night1, Color(0xFF3A3F78), Color(0xFF8C86C9)]);
-      }),
-    ];
-    if (Family.I.isNight) return [const StoryGamesCard()];
-    return [
-      const StoryGamesCard(),
-      const SectionTitle('ألعاب تفكير وذكاء 🎮'),
-      GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: .95,
-        children: [
-          for (final g in games)
-            Material(
-              color: g.$4,
-              borderRadius: BorderRadius.circular(26),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(26),
-                onTap: g.$5,
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Container(
-                      width: 58,
-                      height: 58,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: .22), borderRadius: BorderRadius.circular(18)),
-                      child: Text(g.$1, style: const TextStyle(fontSize: 32)),
-                    ),
-                    const Spacer(),
-                    Text(g.$2, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white)),
-                    Text(g.$3, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: Colors.white.withValues(alpha: .85))),
-                  ]),
-                ),
-              ),
-            ),
-        ],
-      ),
-    ];
-  }
+  /// ألعاب: نفس الويب — ألعاب القصة (لوّن المشهد، أحجية الصورة، سؤال وجواب)
+  List<Widget> _games(BuildContext context) => const [StoryGamesCard()];
 }
 
 class _Tile extends StatelessWidget {

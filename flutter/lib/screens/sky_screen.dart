@@ -668,6 +668,7 @@ class _MeScreenState extends State<MeScreen> {
     final k = kids[_k];
     return TabPage(
       title: 'سمائي',
+      id: 'me',
       subtitle: k.isGirl ? 'نجومك وهداياك يا بطلة ⭐' : 'نجومك وهداياك يا بطل ⭐',
       trailing: IconButton.filledTonal(
         onPressed: () => Nav.go(0),

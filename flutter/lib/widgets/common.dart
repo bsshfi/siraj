@@ -7,42 +7,86 @@ import '../learn.dart';
 import '../theme.dart';
 import '../tts.dart';
 import 'stk.dart';
+import 'hero.dart';
 
-/// صفحة تبويب: سماء متدرّجة + عنوان + محتوى قابل للتمرير
+/// صفحة تبويب: نفس الويب — رأس سراج (القمر والتاريخ والفصل ووضع وليّ الأمر) فوق كل تبويب، وبعده المحتوى
 class TabPage extends StatelessWidget {
   final String title;
   final String? subtitle;
   final Widget? trailing;
   final List<Widget> children;
   final List<Color>? colors;
-  const TabPage({super.key, required this.title, this.subtitle, this.trailing, required this.children, this.colors});
+  /// مفتاح ثابت للتمرير (نسخة العرض تتنقّل فيه)
+  final String? id;
+  const TabPage({super.key, required this.title, this.subtitle, this.trailing, required this.children, this.colors, this.id});
+
+  static final Map<String, ScrollController> ctl = {};
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top, bottom = MediaQuery.of(context).padding.bottom;
-    return Container(
-      decoration: BoxDecoration(
-        gradient: colors == null ? SkyBg.gradient : LinearGradient(colors: colors!, begin: Alignment.topCenter, end: Alignment.bottomCenter),
-      ),
+    final bottom = MediaQuery.of(context).padding.bottom;
+    return SkyBg(
       child: ListView(
+        controller: id == null ? null : ctl.putIfAbsent(id!, () => ScrollController()),
         physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(16, top + 14, 16, 120 + bottom),
+        padding: EdgeInsets.only(bottom: 120 + bottom),
         children: [
+          const HeroHead(),
           Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(title, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800, color: Color(0xFF26305A), height: 1.1)),
-                  if (subtitle != null) Text(subtitle!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF34406E))),
-                ]),
-              ),
-              if (trailing != null) trailing!,
-            ]),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
           ),
-          ...children,
         ],
       ),
+    );
+  }
+}
+
+/// أزرار اختيار القسم — نفس .subnav في الويب (تتوزع على عرض الصف، أيقونة صغيرة + نص)
+class SubNav extends StatelessWidget {
+  final List<String> items;
+  final List<String>? icons;
+  final int index;
+  final ValueChanged<int> onTap;
+  const SubNav({super.key, required this.items, this.icons, required this.index, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Flexible(
+            flex: items[i].length + 6,
+            child: GestureDetector(
+              onTap: () {
+                if (i == index) return;
+                HapticFeedback.selectionClick();
+                onTap(i);
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                height: 42,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                decoration: BoxDecoration(
+                  color: i == index ? C.orange : Colors.white.withValues(alpha: .74),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: i == index ? C.orange : Colors.white.withValues(alpha: .95)),
+                  boxShadow: i == index ? const [BoxShadow(color: Color(0x44F2851E), blurRadius: 14, offset: Offset(0, 6))] : null,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (icons != null && i < icons!.length) ...[StkIcon(icons![i], size: 20, outline: i == index ? 1.2 : 0), const SizedBox(width: 6)],
+                    Text(items[i], maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: i == index ? Colors.white : const Color(0xFF7A8098))),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ]),
     );
   }
 }

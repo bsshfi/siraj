@@ -7,7 +7,7 @@ class Nav {
   /// داخل اكتشف: 0 رحلات، 1 الفضاء، 2 مكتبة القصص
   static final explore = ValueNotifier<int>(0);
   /// داخل العب وتعلّم: 0 ألعاب، 1 حروف…
-  static final learn = ValueNotifier<int>(0);
+  static final learn = ValueNotifier<int>(1);
 
   static void go(int t, {int? explore, int? learn}) {
     if (explore != null) Nav.explore.value = explore;

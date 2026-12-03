@@ -114,33 +114,43 @@ class _TripsSectionState extends State<TripsSection> {
     final f = Family.I;
     final list = f.allTrips;
     final visited = {...list.map((t) => t['c'].toString()), ...f.passport};
-    Widget stat(String e, String b, String s, VoidCallback onTap) => Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: SoftCard(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              onTap: onTap,
-              child: Column(children: [
-                Text(e, style: const TextStyle(fontSize: 28)),
-                FittedBox(fit: BoxFit.scaleDown, child: Text(b, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
-                Text(s, style: const TextStyle(color: C.soft, fontSize: 12)),
+    // .trstats في الويب: ثلاث بطاقات، أيقونة ٤٠ + رقم/اسم + وصف صغير
+    Widget stat(String ic, String b, String s, VoidCallback onTap) => Expanded(
+          child: SoftCard(
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+            onTap: onTap,
+            child: SizedBox(
+              height: 92,
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                StkIcon(ic, size: 40),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(b, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 19, height: 1.7))),
+                Text(s, style: const TextStyle(color: C.soft, fontSize: 11.1)),
               ]),
             ),
           ),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // .card.trhero في الويب: بطاقة فاتحة بتدرّج أزرق خفيف
       Container(
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF2D6AA6), Color(0xFF4FA3EC)]), borderRadius: BorderRadius.circular(26)),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(begin: Alignment(-.34, -1), end: Alignment(.34, 1), colors: [Color(0xFFE8F4FF), Colors.white], stops: [0, .6]),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: const Color(0xF2FFFFFF)),
+          boxShadow: const [BoxShadow(color: Color(0x1C50628A), blurRadius: 28, offset: Offset(0, 10))],
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          const Text('✈️', textAlign: TextAlign.center, style: TextStyle(fontSize: 46)),
-          const Text('رحلات حول العالم', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 117, child: Center(child: Text('✈️', style: TextStyle(fontSize: 54)))),
+          const Text('رحلات حول العالم', textAlign: TextAlign.center, style: TextStyle(color: C.ink, fontSize: 22, fontWeight: FontWeight.w700, height: 1.6)),
+          const SizedBox(height: 4),
           Text(f.isParent ? 'هنا كل الرحلات اللي سافرها العيال مع العائلة 🌍' : 'اختر مين يسافر معك، وين تروحون، وكم يوم… ويلا! 🌍',
-              textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-          const Text('🛫 كل الرحلات تطلع من مطار الملك خالد الدولي بالرياض', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+              textAlign: TextAlign.center, style: const TextStyle(color: C.soft, fontSize: 16)),
+          const SizedBox(height: 4),
+          const Text('🛫 كل الرحلات تطلع من مطار الملك خالد الدولي بالرياض', textAlign: TextAlign.center, style: TextStyle(color: C.soft, fontSize: 13.3)),
           const SizedBox(height: 12),
           BigButton(
             label: '✈️ رحلة جديدة',
+            fontSize: 19,
             onTap: () async {
               await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TripWizard()));
               if (mounted) setState(() {});
@@ -148,20 +158,25 @@ class _TripsSectionState extends State<TripsSection> {
           ),
         ]),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 16),
       Row(children: [
-        stat('🛂', Learn.ar(visited.length), 'جوازي · ختم', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PassportScreen()))),
-        stat('🚩', 'الأعلام', 'لعبة', () => _game('flag')),
-        stat('🏛️', 'العواصم', 'لعبة', () => _game('cap')),
+        stat('passport', Learn.ar(visited.length), 'جوازي · ختم', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PassportScreen()))),
+        const SizedBox(width: 10),
+        stat('flag', 'الأعلام', 'لعبة', () => _game('flag')),
+        const SizedBox(width: 10),
+        stat('landmark', 'العواصم', 'لعبة', () => _game('cap')),
       ]),
       const SizedBox(height: 12),
       SoftCard(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('🧳 ${f.isParent ? 'سجل رحلات العيال' : 'رحلاتي'}  (${Learn.ar(list.length)} رحلة)', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
+          Text.rich(TextSpan(children: [
+            TextSpan(text: '🧳 ${f.isParent ? 'سجل رحلات العيال' : 'رحلاتي'} '),
+            TextSpan(text: '${Learn.ar(list.length)} رحلة', style: const TextStyle(fontSize: 15.6)),
+          ]), style: const TextStyle(fontSize: 18.7, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 18),
           if (list.isEmpty)
-            const Padding(padding: EdgeInsets.all(14), child: Text('ما فيه رحلات للحين… أول رحلة وين بتكون؟ 🤔', textAlign: TextAlign.center, style: TextStyle(color: C.soft)))
+            const Padding(padding: EdgeInsets.only(bottom: 12), child: Text('ما فيه رحلات للحين… أول رحلة وين بتكون؟ 🤔', textAlign: TextAlign.center, style: TextStyle(color: C.soft, fontSize: 15)))
           else
             for (final t in list.take(40))
               () {

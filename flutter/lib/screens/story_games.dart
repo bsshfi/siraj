@@ -164,39 +164,72 @@ class _StoryGamesCardState extends State<StoryGamesCard> {
       );
     }
     final st = StoryGames.story(), hs = currentHeroes();
+    // نفس الويب: .card.playhead (المشهد فوق، وتحته الوسم والعنوان وزر قصة ثانية) + شبكة .games
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       SoftCard(
-        padding: const EdgeInsets.all(10),
-        child: Row(children: [
-          SizedBox(width: 130, child: SceneArt(scene: st.scene, heroes: Tonight.artHeroes(st, hs), radius: 14)),
-          const SizedBox(width: 10),
-          Expanded(
+        padding: EdgeInsets.zero,
+        clip: true,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(
+            height: 180,
+            child: FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: 400, height: 260, child: SceneArt(scene: st.scene, heroes: Tonight.artHeroes(st, hs), radius: 0))),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('ألعاب قصة', style: TextStyle(color: C.purple, fontWeight: FontWeight.w800, fontSize: 13)),
-              Text('«${fillTemplate(st.title, hs.first, friends: hs.sublist(1), dad: Family.I.dad, mom: Family.I.mom)}»', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
-              TextButton(onPressed: _pick, style: TextButton.styleFrom(padding: EdgeInsets.zero, visualDensity: VisualDensity.compact), child: const Text('اختر قصة ثانية', style: TextStyle(fontWeight: FontWeight.w800))),
+              Container(
+                margin: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                decoration: BoxDecoration(color: const Color(0xFFFFF1D6), borderRadius: BorderRadius.circular(10)),
+                child: const Text('ألعاب قصة', style: TextStyle(color: Color(0xFFB4630E), fontWeight: FontWeight.w700, fontSize: 14)),
+              ),
+              const SizedBox(height: 16),
+              Text('«${fillTemplate(st.title, hs.first, friends: hs.sublist(1), dad: Family.I.dad, mom: Family.I.mom)}»', style: const TextStyle(fontSize: 16, color: C.ink)),
+              const SizedBox(height: 16),
+              GestureDetector(
+                onTap: _pick,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(color: const Color(0xFFF2EFFC), borderRadius: BorderRadius.circular(12)),
+                  child: const Text('اختر قصة ثانية', style: TextStyle(color: C.orange, fontWeight: FontWeight.w700, fontSize: 15)),
+                ),
+              ),
             ]),
           ),
         ]),
       ),
-      const SizedBox(height: 10),
-      Row(children: [
-        for (final g in [('color', '🎨', 'لوّن المشهد', 'بألوانك'), ('puzzle', '🧩', 'أحجية الصورة', 'رتّب القطع'), ('quiz', '❓', 'سؤال وجواب', '٣ أسئلة')])
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: SoftCard(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+      const SizedBox(height: 16),
+      GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 174 / 164,
+        children: [
+          for (final g in [('color', '🎨', 'لوّن المشهد', 'لوّن رسمة القصة بألوانك'), ('puzzle', '🧩', 'أحجية الصورة', 'رتّب قطع الصورة'), ('quiz', '❓', 'سؤال وجواب', '٣ أسئلة عن القصة')])
+            Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              elevation: 0,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(22),
                 onTap: () => _open(g.$1),
-                child: Column(children: [
-                  Text(g.$2, style: const TextStyle(fontSize: 30)),
-                  FittedBox(fit: BoxFit.scaleDown, child: Text(g.$3, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5))),
-                  Text(g.$4, style: const TextStyle(color: C.soft, fontSize: 12)),
-                ]),
+                child: Ink(
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x332B2350), blurRadius: 30, offset: Offset(0, 10))], color: Colors.white),
+                  padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(g.$2, style: const TextStyle(fontSize: 44, height: 1.4)),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(g.$3, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18))),
+                    const SizedBox(height: 2),
+                    Text(g.$4, textAlign: TextAlign.center, maxLines: 1, style: const TextStyle(color: C.soft, fontSize: 13)),
+                  ]),
+                ),
               ),
             ),
-          ),
-      ]),
+        ],
+      ),
       if (_gal.isNotEmpty) ...[
         const SectionTitle('معرض رسوماتي 🖼️'),
         GridView.count(

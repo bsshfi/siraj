@@ -202,6 +202,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
 
     return TabPage(
       title: 'للوالدين',
+      id: 'dash',
       subtitle: 'متابعة العائلة 📊',
       trailing: IconButton.filledTonal(
         onPressed: () {

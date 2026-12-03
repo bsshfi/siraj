@@ -13,6 +13,7 @@ import 'data.dart';
 import 'family.dart';
 import 'learn.dart';
 import 'nav.dart';
+import 'widgets/common.dart';
 import 'notify.dart';
 import 'remote.dart';
 import 'sky.dart';
@@ -54,11 +55,24 @@ Future<void> _seedDemo() async {
   await p.setBool('notifAsked', true);
   await p.setString('family_v1', jsonEncode({
     'role': 'parent', 'code': 'DEMO0-DEMO0', 'dev': 'demo1234', 'sel': ['k1'], 'tourDone': true, 'parentMode': 'view',
+    // نفس بيانات صفحة المقارنة في الويب: ٩ ليالي قراءة لنورة (وخالد معها كل ثالث ليلة)
+    'log': [
+      for (var i = 0; i < 9; i++)
+        () {
+          final t = DateTime.now().subtract(Duration(days: i, hours: 2));
+          return {
+            's': 's00${1 + i % 9}',
+            'd': '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}',
+            'k': i % 3 == 2 ? ['k1', 'k2'] : ['k1'],
+            't': t.millisecondsSinceEpoch,
+          };
+        }(),
+    ],
     'fam': {
       'kids': [
-        {'id': 'k1', 'name': 'نورة', 'g': 'f', 'age': 7},
-        {'id': 'k2', 'name': 'خالد', 'g': 'm', 'age': 6},
-        {'id': 'k3', 'name': 'فهد', 'g': 'm', 'age': 4},
+        {'id': 'k1', 'name': 'نورة', 'g': 'f', 'age': 7, 'av': {}},
+        {'id': 'k2', 'name': 'خالد', 'g': 'm', 'age': 6, 'av': {}},
+        {'id': 'k3', 'name': 'فهد', 'g': 'm', 'age': 4, 'av': {}},
       ],
       'pin': '1234', 'dad': 'بابا', 'mom': 'ماما', 'bedtime': '20:30', 'remind': true, 'perNight': 2, 'shortKids': true, 'lockOn': false, 'lock': '21:30',
     },
@@ -137,7 +151,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       if (c != null) Remote.check(c, manual: true);
     };
     _tick = Timer.periodic(const Duration(seconds: 30), (_) => _r());
+    if (Family.demo) _demoTour();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Family.demo) return;
       if (mounted) Remote.check(context);
       Family.I.syncNow();
       _tour().then((_) async {
@@ -160,6 +176,46 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   void _r() {
     if (mounted) setState(() {});
+  }
+
+  /// نسخة العرض: نتنقّل بين الصفحات ونكتب «SIRAJSHOT اسم» عشان المحاكي يصوّر (للمقارنة مع الويب)
+  Future<void> _demoTour() async {
+    await Future.delayed(const Duration(seconds: 12));
+    Future<void> shot(String n) async {
+      await Future.delayed(const Duration(milliseconds: 2500));
+      // ignore: avoid_print
+      print('SIRAJSHOT $n');
+      await Future.delayed(const Duration(milliseconds: 1800));
+    }
+
+    Future<void> page(String n, int tab, {int? explore, int? learn, String? key}) async {
+      Nav.go(tab, explore: explore, learn: learn);
+      await Future.delayed(const Duration(milliseconds: 600));
+      final c = TabPage.ctl[key ?? ''];
+      for (var i = 0; i < 8; i++) {
+        if (c != null && c.hasClients) {
+          final y = i * 640.0;
+          if (i > 0 && y > c.position.maxScrollExtent + 300) break;
+          c.jumpTo(y.clamp(0, c.position.maxScrollExtent));
+        } else if (i > 0) {
+          break;
+        }
+        await shot('$n-$i');
+      }
+      if (c != null && c.hasClients) c.jumpTo(0);
+    }
+
+    await page('tonight', 0);
+    await page('me', 1, key: 'me');
+    await page('trips', 2, explore: 0, key: 'explore');
+    await page('space', 2, explore: 1, key: 'explore');
+    await page('lib', 2, explore: 2, key: 'explore');
+    await page('eng', 3, learn: 1, key: 'learn');
+    await page('games', 3, learn: 0, key: 'learn');
+    await page('dash', 4, key: 'dash');
+    Nav.go(0);
+    // ignore: avoid_print
+    print('SIRAJSHOT done');
   }
 
   /// جولة سريعة أول مرة على جهاز الطفل
