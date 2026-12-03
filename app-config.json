@@ -1,10 +1,10 @@
 {
   "android": {
     "minBuild": 0,
-    "latestBuild": 123,
+    "latestBuild": 124,
     "storeUrl": "https://github.com/bsshfi/siraj/releases/download/android-test/siraj-test.apk",
     "title": "تحديث سراج 🌙",
-    "message": "تحسين ملء الشاشة: أزرار النظام تختفي لحالها بعد ثواني.",
+    "message": "فيه نسخة أحدث من سراج ✨ حدّثها عشان توصلك آخر الإضافات.",
     "live": {
       "version": "5.1.2-6",
       "url": "https://github.com/bsshfi/siraj/releases/download/live-5.1.2-6/siraj-live-5.1.2-6.zip",
