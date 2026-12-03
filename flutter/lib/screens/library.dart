@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../tonight_logic.dart';
 import '../widgets/scene.dart';
 import 'reader.dart';
+import 'tonight.dart' show storyCatColors;
 import '../widgets/stk.dart';
 
 /// بطاقة قصة (رسمة + عنوان + تصنيف)
@@ -22,24 +23,41 @@ class StoryTile extends StatelessWidget {
     final read = Family.I.allLogs.any((e) => e['s'] == s.id) || Profile.done.contains(s.id);
     final fav = Family.I.fav.contains(s.id);
     final hero = heroes.isNotEmpty ? heroes.first : const Kid('البطل', 'm');
-    return SoftCard(
-      padding: const EdgeInsets.all(8),
-      onTap: () => openStory(context, s, heroes: heroes.isEmpty ? null : heroes),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Hero(
-          tag: 'art-${s.id}',
-          child: SceneArt(scene: s.scene, prop: fav ? '⭐' : s.occ != null ? '🎉' : s.isPro ? '📖' : '', heroes: drawKids ? Tonight.artHeroes(s, heroes) : const [], radius: 16),
-        ),
-        const SizedBox(height: 6),
-        Expanded(
-          child: Text(fillTemplate(s.title, hero, friends: heroes.length > 1 ? heroes.sublist(1) : const [], dad: Family.I.dad, mom: Family.I.mom),
-              maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.3)),
-        ),
-        Row(children: [
-          Expanded(child: Text('${c.$2} ${c.$3}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: C.soft, fontWeight: FontWeight.w700))),
-          if (read) const Text('✓', style: TextStyle(fontSize: 13, color: Color(0xFF2FA36B), fontWeight: FontWeight.w800)),
+    final cc = storyCatColors[c.$1] ?? (const Color(0xFFFFF1D6), const Color(0xFFB4630E));
+    // .lib .item في الويب: بطاقة بيضا، الرسمة كاملة فوق، العنوان، ووسم التصنيف
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(18),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => openStory(context, s, heroes: heroes.isEmpty ? null : heroes),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Hero(
+            tag: 'art-${s.id}',
+            child: SceneArt(scene: s.scene, prop: fav ? '⭐' : '', heroes: drawKids ? Tonight.artHeroes(s, heroes) : const [], radius: 0),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
+              child: Text(fillTemplate(s.title, hero, friends: heroes.length > 1 ? heroes.sublist(1) : const [], dad: Family.I.dad, mom: Family.I.mom),
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, height: 1.5)),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            child: Row(children: [
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(color: cc.$1, borderRadius: BorderRadius.circular(999)),
+                  child: Text('${c.$2} ${c.$3}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, color: cc.$2, fontWeight: FontWeight.w800)),
+                ),
+              ),
+              if (read) const Padding(padding: EdgeInsetsDirectional.only(start: 6), child: Text('✓', style: TextStyle(fontSize: 13, color: Color(0xFF2FA36B), fontWeight: FontWeight.w800))),
+            ]),
+          ),
         ]),
-      ]),
+      ),
     );
   }
 }
@@ -59,12 +77,6 @@ class MyLibrary extends StatelessWidget {
     }
     final list = ids.map(Tonight.byId).whereType<Story>().toList();
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      BigButton(
-        label: 'كل القصص (${Learn.ar(Library.stories.length)})',
-        icon: Icons.auto_stories_rounded,
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const LibraryScreen(all: true))),
-      ),
-      const SizedBox(height: 14),
       if (list.isEmpty)
         const SoftCard(
           padding: EdgeInsets.all(24),
@@ -75,7 +87,8 @@ class MyLibrary extends StatelessWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: list.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .8),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: .86),
+          padding: EdgeInsets.zero,
           itemBuilder: (_, i) => StoryTile(s: list[i], heroes: hs),
         ),
     ]);

@@ -284,7 +284,7 @@ class _TonightScreenState extends State<TonightScreen> {
 
 
   /// ألوان التصنيفات (.c-xxx في الويب)
-  static const _catColors = {
+  static const catColors = {
     'pro': (Color(0xFFE3F6EC), Color(0xFF13784A)),
     'occ': (Color(0xFFE5FBEA), Color(0xFF1E8E4A)),
     'truth': (Color(0xFFE6F0FF), Color(0xFF2456B8)),
@@ -303,7 +303,7 @@ class _TonightScreenState extends State<TonightScreen> {
   };
 
   Widget _cat(String key, String t, {bool small = false}) {
-    final c = _catColors[key] ?? (const Color(0xFFFFF1D6), const Color(0xFFB4630E));
+    final c = catColors[key] ?? (const Color(0xFFFFF1D6), const Color(0xFFB4630E));
     return Container(
       padding: small ? const EdgeInsets.symmetric(horizontal: 7, vertical: 2) : const EdgeInsets.symmetric(horizontal: 11, vertical: 3),
       decoration: BoxDecoration(color: c.$1, borderRadius: BorderRadius.circular(999)),
@@ -406,3 +406,6 @@ class _TonightScreenState extends State<TonightScreen> {
     );
   }
 }
+
+/// ألوان تصنيفات القصص (مكتبة القصص تستخدمها بعد)
+const storyCatColors = _TonightScreenState.catColors;
