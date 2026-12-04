@@ -821,7 +821,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
               child: Text(r['ar'].toString(), style: const TextStyle(fontSize: 16, height: 1.8)),
             ),
           _row2(_btn('🔊 اسمع القصة', () => En.say(r['en'].toString(), rate: .4), alt: true), _btn(tr ? '🙈 أخفِ الترجمة' : '🇸🇦 الترجمة', () => setState(() => tr = !tr), alt: true)),
-          _btn('❓ جاوب الأسئلة', () => Navigator.of(context).pushReplacement(cardRoute(Builder(builder: (_) => EnGame.read(widget.i)))),
+          _btn('❓ جاوب الأسئلة', () => Navigator.of(context).pushReplacement(cardRoute(EnGame.read(widget.i)))),
         ]),
       ),
     ]);
