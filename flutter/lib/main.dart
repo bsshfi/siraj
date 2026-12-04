@@ -28,9 +28,12 @@ import 'screens/setup.dart';
 import 'screens/tonight.dart';
 import 'theme.dart';
 import 'widgets/stk.dart';
+import 'wamd_stats.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // عدّاد الاستخدام المجهول (لوحة الإدارة): متصل الآن، النسخة (APK أو Google Play)، الإصدار
+  if (!const bool.fromEnvironment('DEMO')) WamdStats.start('siraj');
   // شريط الحالة شفاف فوق، وأزرار الجوال تحت مخفية (تظهر بالسحب)
   hideNavBar();
   // إذا سحب من تحت وطلعت أزرار النظام، نخفيها بعد ٣ ثواني (مثل الألعاب)
