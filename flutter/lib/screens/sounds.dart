@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../learn.dart';
 import '../theme.dart';
+import '../widgets/game_card.dart';
 
 /// أصوات النوم (مطر، موج، صحراء، هدوء) + مؤقت يطفي بهدوء — نفس night.js
 class Sounds extends ChangeNotifier {
@@ -95,79 +96,67 @@ class _SoundsScreenState extends State<SoundsScreen> {
   @override
   Widget build(BuildContext context) {
     final s = Sounds.I;
-    final top = MediaQuery.of(context).padding.top;
     final left = s.endAt != null && s.cur != null ? (s.endAt!.difference(DateTime.now()).inSeconds / 60).ceil().clamp(0, 999) : 0;
-    return Scaffold(
-      backgroundColor: C.night1,
-      body: Container(
-        decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF12153A), C.night1, C.night2], begin: Alignment.topCenter, end: Alignment.bottomCenter)),
-        child: ListView(padding: EdgeInsets.fromLTRB(18, top + 8, 18, 30), children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded, color: Colors.white), style: IconButton.styleFrom(backgroundColor: Colors.white12)),
-          ),
-          const SizedBox(height: 10),
-          const Text('🌙', textAlign: TextAlign.center, style: TextStyle(fontSize: 70)),
-          const Text('أصوات النوم', textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800)),
-          const Text('اختر صوت، وغمّض عيونك… ويطفي لحاله 😴', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 16, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 20),
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            childAspectRatio: 1.3,
-            children: [
-              for (final x in Sounds.list)
-                GestureDetector(
-                  onTap: () {
-                    HapticFeedback.lightImpact();
-                    s.cur == x.$1 ? s.stop() : s.play(x.$1);
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    decoration: BoxDecoration(
-                      color: s.cur == x.$1 ? C.orange : Colors.white.withValues(alpha: .1),
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(color: Colors.white24),
-                    ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text(x.$2, style: const TextStyle(fontSize: 44)),
-                      Text(x.$3, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-                    ]),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          const Text('يطفي بعد:', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            for (final m in [10, 20, 30])
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                child: ChoiceChip(
-                  label: Text('${Learn.ar(m)} د', style: const TextStyle(fontWeight: FontWeight.w800)),
-                  selected: s.endAt != null && s.cur != null && (s.endAt!.difference(DateTime.now()).inSeconds / 60 - m).abs() < 1,
-                  onSelected: s.cur == null ? null : (_) => s.setTimer(m),
-                  selectedColor: C.orange,
-                  showCheckmark: false,
+    bool on(int m) => s.endAt != null && s.cur != null && (s.endAt!.difference(DateTime.now()).inSeconds / 60 - m).abs() < 1;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // .snd-sky: سماء بنجوم وقمر
+      Container(
+        height: 110,
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF141838), Color(0xFF2D2A66)]), borderRadius: BorderRadius.circular(18)),
+        child: LayoutBuilder(builder: (_, b) => Stack(children: [
+              for (var i = 0; i < 22; i++) Positioned(left: b.maxWidth * ((i * 37) % 100) / 100, top: 110 * ((i * 53) % 70) / 100, child: Container(width: 3, height: 3, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle))),
+              const Positioned(top: 18, left: 24, child: Text('🌙', style: TextStyle(fontSize: 48))),
+            ])),
+      ),
+      const Text('أصوات النوم', textAlign: TextAlign.center, style: h2),
+      const Text('اختر صوت، وغمّض عيونك… ويطفي لحاله 😴', textAlign: TextAlign.center, style: muted),
+      const SizedBox(height: 10),
+      Row(children: [
+        for (final x in Sounds.list)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: GestureDetector(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  s.cur == x.$1 ? s.stop() : s.play(x.$1);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 2),
+                  decoration: BoxDecoration(color: s.cur == x.$1 ? const Color(0xFFFFF4E8) : const Color(0xFFF4F1FF), borderRadius: BorderRadius.circular(16), border: Border.all(color: s.cur == x.$1 ? C.orange : Colors.transparent, width: 2)),
+                  child: Column(children: [
+                    Text(x.$2, style: const TextStyle(fontSize: 28)),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(x.$3, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: C.ink))),
+                  ]),
                 ),
               ),
-          ]),
-          if (s.cur != null) ...[
-            const SizedBox(height: 16),
-            Text(left > 0 ? '⏳ باقي ${Learn.ar(left)} دقيقة' : '🎵 شغّال', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFD86B), fontSize: 17, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
-            OutlinedButton(
-              onPressed: s.stop,
-              style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white38), padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-              child: const Text('⏹ إيقاف', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             ),
-          ],
-        ]),
-      ),
-    );
+          ),
+      ]),
+      const Padding(padding: EdgeInsets.only(top: 10, bottom: 6), child: Text('يطفي بعد:', textAlign: TextAlign.center, style: muted)),
+      Row(children: [
+        for (final m in [10, 20, 30])
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: GestureDetector(
+                onTap: s.cur == null ? null : () => s.setTimer(m),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: on(m) ? C.orange : const Color(0xFFF2EFFC), borderRadius: BorderRadius.circular(14)),
+                  child: Text('${Learn.ar(m)} د', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: on(m) ? Colors.white : C.soft)),
+                ),
+              ),
+            ),
+          ),
+      ]),
+      if (s.cur != null) ...[
+        Padding(padding: const EdgeInsets.only(top: 12, bottom: 6), child: Text(left > 0 ? '⏳ باقي ${Learn.ar(left)} دقيقة' : '🎵 شغّال', textAlign: TextAlign.center, style: const TextStyle(color: C.orange, fontSize: 16, fontWeight: FontWeight.w800))),
+        AltButton(label: '⏹ إيقاف', onTap: s.stop),
+      ],
+      TextButton(onPressed: () => Navigator.pop(context), child: const Text('إغلاق', style: TextStyle(color: C.soft, fontSize: 18, fontWeight: FontWeight.w600))),
+    ]);
   }
 }

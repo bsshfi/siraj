@@ -6,6 +6,7 @@ import '../data.dart';
 import '../family.dart';
 import '../learn.dart';
 import '../theme.dart';
+import '../widgets/game_card.dart';
 import '../tonight_logic.dart';
 import '../widgets/common.dart';
 import '../widgets/pin.dart';
@@ -59,26 +60,28 @@ class _ParentsScreenState extends State<ParentsScreen> {
   }
 
   void _code() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Text('🔑', style: TextStyle(fontSize: 46)),
-          const Text('رمز عائلتك', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+    openCard(
+      context,
+      Builder(
+        builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('🔑', textAlign: TextAlign.center, style: TextStyle(fontSize: 46)),
+          const Text('رمز عائلتك', textAlign: TextAlign.center, style: h2),
           const SizedBox(height: 10),
-          Text(f.code, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: 2, fontFamily: 'monospace', color: C.purple)),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: BoxDecoration(color: const Color(0xFFF6F3FF), borderRadius: BorderRadius.circular(16)),
+            child: Text(f.code, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, letterSpacing: 3, color: C.orange)),
+          ),
           const SizedBox(height: 8),
-          const Text('في التابلت: افتح سراج ← «جهاز طفل» ← أدخل الرمز.', textAlign: TextAlign.center, style: TextStyle(color: C.soft)),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: () {
+          const Text('في التابلت: افتح سراج ← «جهاز طفل» ← أدخل الرمز.', textAlign: TextAlign.center, style: muted),
+          const SizedBox(height: 6),
+          row2(
+            BigButton(label: 'نسخ الرمز', fontSize: 18, onTap: () {
               Clipboard.setData(ClipboardData(text: f.code));
               Navigator.pop(ctx);
               toast(context, 'تم نسخ الرمز ✓');
-            },
-            style: FilledButton.styleFrom(backgroundColor: C.orange),
-            child: const Text('نسخ الرمز', style: TextStyle(fontWeight: FontWeight.w800)),
+            }),
+            AltButton(label: 'إغلاق', onTap: () => Navigator.pop(ctx)),
           ),
         ]),
       ),
@@ -91,17 +94,13 @@ class _ParentsScreenState extends State<ParentsScreen> {
     final kids = f.kids;
     final out = Sky.titlesFor(kids, from).$1;
     final r = f.fam['reward'];
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .85,
-        builder: (_, sc) => ListView(controller: sc, padding: const EdgeInsets.all(18), children: [
-          const Text('📊 تقرير الأسبوع', textAlign: TextAlign.center, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-          const Text('آخر ٧ أيام', textAlign: TextAlign.center, style: TextStyle(color: C.soft)),
+    openCard(
+      context,
+      Builder(
+        builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const SizedBox(height: 6),
+          const Text('📊 تقرير الأسبوع', textAlign: TextAlign.center, style: h2),
+          const Text('آخر ٧ أيام', textAlign: TextAlign.center, style: muted),
           for (final k in kids)
             () {
               final s = Sky.stats(k, from), p = Sky.stats(k, prev, from), diff = (s['nights'] as int) - (p['nights'] as int);
@@ -112,7 +111,7 @@ class _ParentsScreenState extends State<ParentsScreen> {
               return Container(
                 margin: const EdgeInsets.only(top: 14),
                 padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(color: const Color(0xFFF7F9FD), borderRadius: BorderRadius.circular(20)),
+                decoration: BoxDecoration(color: const Color(0xFFF6F3FF), borderRadius: BorderRadius.circular(18)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(children: [
                     KidFace(kid: k, size: 46),

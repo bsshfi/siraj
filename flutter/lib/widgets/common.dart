@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../learn.dart';
 import '../theme.dart';
+import 'game_card.dart';
 import '../tts.dart';
 import 'stk.dart';
 import 'hero.dart';
@@ -247,18 +248,18 @@ class _QuizScreenState extends State<QuizScreen> {
       _picked = o;
       if (ok) _score++;
     });
-    Future.delayed(const Duration(milliseconds: 1100), () {
-      if (!mounted) return;
-      if (_i + 1 >= widget.questions.length) {
-        setState(() => _done = true);
-        widget.onDone?.call(_score, widget.questions.length);
-      } else {
-        setState(() {
-          _i++;
-          _prep();
-        });
-      }
-    });
+  }
+
+  void _next() {
+    if (_i + 1 >= widget.questions.length) {
+      setState(() => _done = true);
+      widget.onDone?.call(_score, widget.questions.length);
+    } else {
+      setState(() {
+        _i++;
+        _prep();
+      });
+    }
   }
 
   @override
@@ -267,98 +268,61 @@ class _QuizScreenState extends State<QuizScreen> {
     super.dispose();
   }
 
+  /// نفس نافذة الأسئلة في الويب: عنوان + رقم السؤال، السؤال، الخيارات، والتصحيح وزر التالي
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
     final n = widget.questions.length;
-    return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: widget.colors ?? const [C.sky, C.skyLight, C.skyPale], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+    if (_done) {
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SizedBox(height: 30),
+        Text(_score == n ? '🏆 ممتاز! كلها صح' : _score >= n / 2 ? '🌟 أحسنت!' : '💪 محاولة حلوة!', textAlign: TextAlign.center, style: h2),
+        const SizedBox(height: 8),
+        Text('${'⭐' * _score}${'☆' * (n - _score)}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 28)),
+        const SizedBox(height: 6),
+        Text('جاوبت ${Learn.ar(_score)} من ${Learn.ar(n)}', textAlign: TextAlign.center, style: muted),
+        const SizedBox(height: 12),
+        row2(
+          BigButton(label: 'مرة ثانية 🔁', fontSize: 18, onTap: () => setState(() {
+                _i = 0;
+                _score = 0;
+                _done = false;
+                _prep();
+              })),
+          AltButton(label: 'إغلاق', onTap: () => Navigator.pop(context)),
         ),
-        child: ListView(padding: EdgeInsets.fromLTRB(18, top + 10, 18, 30), children: [
-          Row(children: [
-            IconButton.filledTonal(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded), style: IconButton.styleFrom(backgroundColor: Colors.white70)),
-            const SizedBox(width: 10),
-            Expanded(child: Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF26305A)))),
-            if (!_done) Text('${Learn.ar(_i + 1)}/${Learn.ar(n)}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF34406E))),
-          ]),
-          const SizedBox(height: 14),
-          if (_done)
-            SoftCard(
-              padding: const EdgeInsets.all(26),
-              child: Column(children: [
-                Text(_score == n ? '🏆' : _score >= n / 2 ? '🌟' : '💪', style: const TextStyle(fontSize: 64)),
-                Text(_score == n ? 'ممتاز! كلها صح' : _score >= n / 2 ? 'أحسنت!' : 'محاولة حلوة!', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                Text('جاوبت ${Learn.ar(_score)} من ${Learn.ar(n)}', style: const TextStyle(fontSize: 18, color: C.soft, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 18),
-                BigButton(label: 'تمام', onTap: () => Navigator.pop(context)),
-              ]),
-            )
-          else
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: Column(key: ValueKey(_i), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SoftCard(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(children: [
-                    if (q.big != null) Text(q.big!, style: const TextStyle(fontSize: 74, height: 1.2)),
-                    Text(q.prompt, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, height: 1.5)),
-                    if (q.say != null) ...[const SizedBox(height: 6), SpeakButton(q.say!, en: q.sayEn, size: 30)],
-                  ]),
-                ),
-                const SizedBox(height: 8),
-                for (final o in _opts)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: _OptionTile(
-                      text: o,
-                      state: _picked == null ? 0 : o == q.answer ? 1 : o == _picked ? 2 : 3,
-                      onTap: () => _pick(o),
-                    ),
-                  ),
-              ]),
-            ),
-        ]),
+      ]);
+    }
+    final grid = q.big != null && _opts.every((o) => o.length <= 16);
+    final ans = _picked != null;
+    int st(String o) => !ans ? 0 : o == q.answer ? 1 : o == _picked ? 2 : 3;
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      CardHead(widget.title, count: '${Learn.ar(_i + 1)}/${Learn.ar(n)}'),
+      if (q.big != null) Text(q.big!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 96, height: 1.15)),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Text(q.prompt, textAlign: q.big != null ? TextAlign.center : TextAlign.start, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.7, color: C.ink)),
       ),
-    );
-  }
-}
-
-
-class _OptionTile extends StatelessWidget {
-  final String text;
-  final int state; // 0 عادي، 1 صح، 2 خطأ، 3 باهت
-  final VoidCallback onTap;
-  const _OptionTile({required this.text, required this.state, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = state == 1 ? const Color(0xFFDDF7E8) : state == 2 ? const Color(0xFFFFE3E3) : Colors.white;
-    final bd = state == 1 ? const Color(0xFF2FA36B) : state == 2 ? const Color(0xFFE5484D) : Colors.white;
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 200),
-      opacity: state == 3 ? .5 : 1,
-      child: Material(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: bd, width: 2.5)),
-            child: Row(children: [
-              Expanded(child: Text(text, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800))),
-              if (state == 1) const Icon(Icons.check_circle_rounded, color: Color(0xFF2FA36B)),
-              if (state == 2) const Icon(Icons.cancel_rounded, color: Color(0xFFE5484D)),
-            ]),
-          ),
-        ),
-      ),
-    );
+      if (q.say != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: AltButton(label: '🔊 اسمع', onTap: () => Voice.speak(q.say!, q.sayEn ? .42 : .45, en: q.sayEn))),
+      if (grid)
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: 2.3,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          children: [for (final o in _opts) OptTile(text: o, state: st(o), onTap: () => _pick(o))],
+        )
+      else
+        for (final o in _opts) Padding(padding: const EdgeInsets.only(top: 10), child: OptTile(text: o, state: st(o), onTap: () => _pick(o))),
+      if (ans) ...[
+        const SizedBox(height: 12),
+        Text(_picked == q.answer ? '✅ صح!' : '💡 الجواب: ${q.answer}', textAlign: TextAlign.center, style: fbStyle),
+        const SizedBox(height: 10),
+        BigButton(label: 'التالي ←', fontSize: 19, onTap: _next),
+      ],
+    ]);
   }
 }
 

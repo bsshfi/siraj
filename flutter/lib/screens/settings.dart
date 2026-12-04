@@ -11,6 +11,7 @@ import '../learn.dart';
 import '../notify.dart';
 import '../remote.dart';
 import '../theme.dart';
+import '../widgets/game_card.dart';
 import '../widgets/common.dart';
 import 'info.dart';
 import 'kid_editor.dart';
@@ -597,11 +598,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SoftCard(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             child: Column(children: [
-              _link(Icons.info_rounded, const [Color(0xFF7FA6C6), Color(0xFF4E7AA3)], 'حول التطبيق', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AboutScreen()))),
+              _link(Icons.info_rounded, const [Color(0xFF7FA6C6), Color(0xFF4E7AA3)], 'حول التطبيق', () => openCard(context, const AboutScreen())),
               _link(Icons.ios_share_rounded, const [Color(0xFFFEAE47), Color(0xFFF0761C)], 'مشاركة التطبيق', Info.shareApp),
               _link(Icons.mail_rounded, const [Color(0xFF4FC79A), Color(0xFF21875F)], 'تواصل معنا',
                   () => launchUrl(Uri.parse('mailto:${Info.mail}?subject=${Uri.encodeComponent('سراج — ملاحظة v$_ver')}'))),
-              _link(Icons.privacy_tip_rounded, const [Color(0xFF9D7BEA), Color(0xFF6A45C9)], 'سياسة الخصوصية', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PrivacyScreen()))),
+              _link(Icons.privacy_tip_rounded, const [Color(0xFF9D7BEA), Color(0xFF6A45C9)], 'سياسة الخصوصية', () => openCard(context, const PrivacyScreen())),
             ]),
           ),
           const SectionTitle('التطبيق'),

@@ -10,6 +10,7 @@ import '../learn.dart';
 import '../theme.dart';
 import '../tts.dart';
 import '../widgets/common.dart';
+import '../widgets/game_card.dart';
 import '../widgets/stk.dart';
 
 /// الإنجليزي كامل (english.js + english-2.js + english-3.js):
@@ -38,42 +39,33 @@ extension _E on List<String> {
   List<String> ifEmpty(String t) => isEmpty ? [t] : this;
 }
 
-void _push(BuildContext c, Widget w) => Navigator.of(c).push(MaterialPageRoute(builder: (_) => w));
+void _push(BuildContext c, Widget w) => openCard(c, w);
 
-/// صفحة فرعية بخلفية سماء وعنوان
+/// صفحة داخلية: تنفتح في النافذة العائمة مثل الويب (عنوان + محتوى)
 class EnPage extends StatelessWidget {
   final String title;
+  final String? sub;
   final List<Widget> children;
-  const EnPage({super.key, required this.title, required this.children});
+  const EnPage({super.key, required this.title, this.sub, required this.children});
   @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top, bottom = MediaQuery.of(context).padding.bottom;
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: SkyBg.gradient),
-        child: ListView(padding: EdgeInsets.fromLTRB(16, top + 8, 16, bottom + 30), children: [
-          Row(children: [
-            IconButton.filledTonal(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded), style: IconButton.styleFrom(backgroundColor: Colors.white70)),
-            const SizedBox(width: 10),
-            Expanded(child: Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF26305A)))),
-          ]),
-          const SizedBox(height: 12),
-          ...children,
-        ]),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        CardHead(title, sub: sub),
+        ...children,
+      ]);
+}
+
+/// بدل SoftCard داخل النافذة العائمة (المحتوى على البطاقة نفسها)
+class _Pane extends StatelessWidget {
+  final Widget child;
+  // ignore: unused_element_parameter
+  const _Pane({required this.child, EdgeInsetsGeometry? padding});
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 Widget _btn(String t, VoidCallback onTap, {bool alt = false}) => Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: alt
-          ? OutlinedButton(
-              onPressed: onTap,
-              style: OutlinedButton.styleFrom(backgroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 13), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18))),
-              child: Text(t, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
-            )
-          : BigButton(label: t, onTap: onTap),
+      child: alt ? AltButton(label: t, onTap: onTap) : BigButton(label: t, onTap: onTap, fontSize: 19),
     );
 
 Widget _row2(Widget a, Widget b) => Row(children: [Expanded(child: a), const SizedBox(width: 8), Expanded(child: b)]);
@@ -88,23 +80,13 @@ TextStyle _en(double s, {FontWeight w = FontWeight.w800, Color? c}) => TextStyle
 
 /// بطاقة كبيرة تنفتح لما يضغط حرف/كلمة/جملة
 void _show(BuildContext context, List<Widget> body, {VoidCallback? again}) {
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-    builder: (ctx) => SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .85),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            ...body,
-            if (again != null) _btn('🔊 اسمع مرة ثانية', again, alt: true),
-          ]),
-        ),
-      ),
-    ),
+  openCard(
+    context,
+    Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 8),
+      ...body,
+      if (again != null) Padding(padding: const EdgeInsets.only(top: 14), child: AltButton(label: '🔊 اسمع مرة ثانية', onTap: again)),
+    ]),
   ).whenComplete(Voice.stop);
 }
 
@@ -665,7 +647,7 @@ class _EnGameState extends State<EnGame> {
     final n = widget.qs.length;
     if (q == null) {
       return EnPage(title: '🎉 Great job!', children: [
-        SoftCard(
+        _Pane(
           padding: const EdgeInsets.all(24),
           child: Column(children: [
             Text('${'⭐' * score}${'☆' * (n - score).clamp(0, 99)}', style: const TextStyle(fontSize: 30)),
@@ -681,7 +663,7 @@ class _EnGameState extends State<EnGame> {
     if (q.kind == 'spell') {
       final done = typed != null, ok = done && typed == q.a;
       return EnPage(title: head, children: [
-        SoftCard(
+        _Pane(
           padding: const EdgeInsets.all(18),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('اسمع الكلمة واكتبها', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -729,7 +711,7 @@ class _EnGameState extends State<EnGame> {
             ),
           );
       return EnPage(title: head, children: [
-        SoftCard(
+        _Pane(
           padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(q.ar, textAlign: TextAlign.center, style: const TextStyle(color: C.soft, fontSize: 16)),
@@ -758,7 +740,7 @@ class _EnGameState extends State<EnGame> {
     }
     final ans = picked != null;
     return EnPage(title: head, children: [
-      SoftCard(
+      _Pane(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(q.q, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -807,7 +789,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
     final r = En.read[widget.i];
     final ss = En.sents(r['en'].toString());
     return EnPage(title: '📖 ${r['t']}', children: [
-      SoftCard(
+      _Pane(
         padding: const EdgeInsets.all(18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(r['e'].toString(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 56)),
@@ -839,7 +821,7 @@ class _ReadingScreenState extends State<ReadingScreen> {
               child: Text(r['ar'].toString(), style: const TextStyle(fontSize: 16, height: 1.8)),
             ),
           _row2(_btn('🔊 اسمع القصة', () => En.say(r['en'].toString(), rate: .4), alt: true), _btn(tr ? '🙈 أخفِ الترجمة' : '🇸🇦 الترجمة', () => setState(() => tr = !tr), alt: true)),
-          _btn('❓ جاوب الأسئلة', () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => EnGame.read(widget.i)))),
+          _btn('❓ جاوب الأسئلة', () => Navigator.of(context).pushReplacement(cardRoute(Builder(builder: (_) => EnGame.read(widget.i)))),
         ]),
       ),
     ]);
@@ -923,7 +905,7 @@ class _PhonicsScreenState extends State<PhonicsScreen> {
     return EnPage(title: '🗣️ أصوات الحروف', children: [
       const Text('كل حرف له صوت! اضغط واسمع', style: TextStyle(color: Color(0xFF34406E), fontWeight: FontWeight.w700)),
       if (cur != null)
-        SoftCard(
+        _Pane(
           padding: const EdgeInsets.all(16),
           child: Column(children: [
             Text('$cur${cur!.toLowerCase()}', style: _en(54, c: C.orange)),
@@ -1218,7 +1200,7 @@ class _SpeakScreenState extends State<SpeakScreen> {
   Widget build(BuildContext context) {
     final tw = norm(widget.target), hw = norm(heard);
     return EnPage(title: '🎤 انطق الجملة', children: [
-      SoftCard(
+      _Pane(
         padding: const EdgeInsets.all(18),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(widget.target, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: _en(22, c: C.purple)),

@@ -9,6 +9,7 @@ import '../learn.dart';
 import '../nav.dart';
 import '../sky.dart';
 import '../theme.dart';
+import '../widgets/game_card.dart';
 import '../widgets/stk.dart';
 import '../tonight_logic.dart';
 import '../widgets/common.dart';
@@ -45,24 +46,17 @@ class _MeScreenState extends State<MeScreen> {
   List<Kid> get _kids => f.kids.isNotEmpty ? f.myKids : [Profile.hero ?? const Kid('بطلنا', 'm')];
   String gx(Kid k, String m, String fm) => k.isGirl ? fm : m;
 
+  // Play.card في الويب: محتوى في النافذة العائمة + «حلو! 👍»
   void _card(Widget child) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * .8),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 18),
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              child,
-              const SizedBox(height: 14),
-              BigButton(label: 'حلو! 👍', onTap: () => Navigator.pop(ctx)),
-            ]),
-          ),
-        ),
+    openCard(
+      context,
+      Builder(
+        builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const SizedBox(height: 6),
+          child,
+          const SizedBox(height: 14),
+          BigButton(label: 'حلو! 👍', onTap: () => Navigator.pop(ctx)),
+        ]),
       ),
     );
   }
@@ -79,7 +73,7 @@ class _MeScreenState extends State<MeScreen> {
   }
 
   Widget _big(String e) => Text(e, textAlign: TextAlign.center, style: const TextStyle(fontSize: 62));
-  Widget _h(String t) => Text(t, textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800));
+  Widget _h(String t) => Text(t, textAlign: TextAlign.center, style: h2);
   Widget _p(String t, {bool cheer = false}) => Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(t, textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 1.6, fontWeight: cheer ? FontWeight.w800 : FontWeight.w600, color: cheer ? C.purple : C.ink)),
@@ -166,13 +160,11 @@ class _MeScreenState extends State<MeScreen> {
       ]));
     }
     final on = (k.av?['acc'] ?? '') == a['id'];
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(22),
+    openCard(
+      context,
+      Builder(
+        builder: (ctx) => Padding(
+          padding: const EdgeInsets.only(top: 6),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             _big(a['icon'].toString()),
             _h('${a['name']} 🎁'),
@@ -190,7 +182,7 @@ class _MeScreenState extends State<MeScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق')),
+              Expanded(child: AltButton(label: 'إغلاق', onTap: () => Navigator.pop(ctx))),
             ]),
           ]),
         ),

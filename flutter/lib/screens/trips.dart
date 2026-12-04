@@ -8,6 +8,7 @@ import '../data.dart';
 import '../family.dart';
 import '../learn.dart';
 import '../theme.dart';
+import '../widgets/game_card.dart';
 import '../widgets/common.dart';
 import '../widgets/scene.dart';
 import 'kid_editor.dart';
@@ -105,8 +106,7 @@ class _TripsSectionState extends State<TripsSection> {
         big: Learn.flag(a['c'].toString()),
       );
     }).toList();
-    Navigator.of(context).push(MaterialPageRoute(
-        builder: (_) => QuizScreen(title: kind == 'flag' ? '🚩 لعبة الأعلام' : '🏛️ لعبة العواصم', questions: qs, onDone: (s, _) => Family.I.logAct('flags', s: 'flags-$kind', score: s))));
+    openCard(context, QuizScreen(title: kind == 'flag' ? '🚩 لعبة الأعلام' : '🏛️ لعبة العواصم', questions: qs, onDone: (s, _) => Family.I.logAct('flags', s: 'flags-$kind', score: s)));
   }
 
   @override
@@ -152,7 +152,7 @@ class _TripsSectionState extends State<TripsSection> {
             label: '✈️ رحلة جديدة',
             fontSize: 19,
             onTap: () async {
-              await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TripWizard()));
+              await openCard(context, const TripWizard());
               if (mounted) setState(() {});
             },
           ),
@@ -160,7 +160,7 @@ class _TripsSectionState extends State<TripsSection> {
       ),
       const SizedBox(height: 16),
       Row(children: [
-        stat('passport', Learn.ar(visited.length), 'جوازي · ختم', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PassportScreen()))),
+        stat('passport', Learn.ar(visited.length), 'جوازي · ختم', () => openCard(context, const PassportScreen())),
         const SizedBox(width: 10),
         stat('flag', 'الأعلام', 'لعبة', () => _game('flag')),
         const SizedBox(width: 10),
@@ -186,7 +186,7 @@ class _TripsSectionState extends State<TripsSection> {
                 final who = ((t['k'] as List?) ?? []).map((id) => f.kidById(id.toString())?.name).whereType<String>().toList();
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AlbumScreen(trip: t))),
+                  onTap: () => openCard(context, AlbumScreen(trip: t)),
                   leading: Text(Learn.flag(t['c'].toString()), style: const TextStyle(fontSize: 32)),
                   title: Text(ret ? 'العودة للسعودية 💚' : cn['n'].toString(), style: const TextStyle(fontWeight: FontWeight.w800)),
                   subtitle: Text(
@@ -295,15 +295,17 @@ class _TripWizardState extends State<TripWizard> {
         for (var i = 0; i < 4; i++)
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 4),
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(shape: BoxShape.circle, color: i <= math.min(step, 3) ? Colors.white : Colors.white38),
-            child: Text(['👨‍👩‍👧‍👦', '🌍', '🗓️', '🛫'][i], style: const TextStyle(fontSize: 18)),
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: i <= math.min(step, 3) ? const Color(0xFFFFE9D6) : const Color(0x73F2EFFC)),
+            child: Opacity(opacity: i <= math.min(step, 3) ? 1 : .45, child: Text(['👨‍👩‍👧‍👦', '🌍', '🗓️', '🛫'][i], style: const TextStyle(fontSize: 18))),
           ),
       ]);
 
   Widget _h(String t, [String? s]) => Column(children: [
-        Text(t, textAlign: TextAlign.center, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF26305A))),
-        if (s != null) Text(s, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF34406E), fontWeight: FontWeight.w600)),
+        Text(t, textAlign: TextAlign.center, style: h2),
+        if (s != null) Text(s, textAlign: TextAlign.center, style: muted),
         const SizedBox(height: 12),
       ]);
 
@@ -313,19 +315,18 @@ class _TripWizardState extends State<TripWizard> {
     final fromC = back ? Learn.flag(c!) : 'RUH', fromN = back ? '${cn['cap']}، ${cn['n']}' : 'الرياض 🇸🇦';
     final toC = back ? 'RUH' : Learn.flag(c!), toN = back ? 'الرياض 🇸🇦' : '${cn['cap']}، ${cn['n']}';
     return Container(
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x2250628A), blurRadius: 16)]),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFCFC6F3), width: 2)),
       child: Column(children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: const BoxDecoration(color: Color(0xFF2D6AA6), borderRadius: BorderRadius.vertical(top: Radius.circular(22))),
-          child: const Row(children: [
-            Text('✈️ سراج للطيران', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+        const Padding(
+          padding: EdgeInsets.fromLTRB(12, 12, 12, 0),
+          child: Row(children: [
+            Text('✈️ سراج للطيران', style: TextStyle(color: C.orange, fontWeight: FontWeight.w700, fontSize: 14)),
             Spacer(),
-            Text('بطاقة صعود', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+            Text('بطاقة صعود', style: TextStyle(color: C.orange, fontWeight: FontWeight.w700, fontSize: 14)),
           ]),
         ),
         Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           child: Column(children: [
             Row(children: [
               Expanded(child: Column(children: [const Text('من', style: TextStyle(color: C.soft)), Text(fromC, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)), Text(fromN, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12.5))])),
@@ -351,17 +352,14 @@ class _TripWizardState extends State<TripWizard> {
   Future<void> _addPerson() async {
     final name = TextEditingController();
     var type = 'boy';
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => StatefulBuilder(
+    await openCard(
+      context,
+      StatefulBuilder(
         builder: (ctx, ss) => Padding(
-          padding: EdgeInsets.fromLTRB(20, 18, 20, MediaQuery.of(ctx).viewInsets.bottom + 20),
+          padding: const EdgeInsets.only(top: 6),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('➕ شخصية جديدة', textAlign: TextAlign.center, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-            const Text('جدّو، تيتة، خالو، صديق…', textAlign: TextAlign.center, style: TextStyle(color: C.soft)),
+            const Text('➕ شخصية جديدة', textAlign: TextAlign.center, style: h2),
+            const Text('جدّو، تيتة، خالو، صديق…', textAlign: TextAlign.center, style: muted),
             const SizedBox(height: 10),
             TextField(
               controller: name,
@@ -377,7 +375,7 @@ class _TripWizardState extends State<TripWizard> {
                     child: Container(
                       margin: const EdgeInsets.all(3),
                       padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: type == t.$1 ? C.orange : const Color(0xFFE6EAF2), width: 2)),
+                      decoration: BoxDecoration(color: type == t.$1 ? const Color(0xFFFFF1E6) : const Color(0xFFF6F3FF), borderRadius: BorderRadius.circular(18), border: Border.all(color: type == t.$1 ? C.orange : Colors.transparent, width: 3)),
                       child: Column(children: [
                         SizedBox(height: 70, child: KidAvatar(kid: Kid(t.$2, RegExp('girl|woman').hasMatch(t.$1) ? 'f' : 'm', av: Trips.preset(t.$1)))),
                         Text(t.$2, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -388,6 +386,7 @@ class _TripWizardState extends State<TripWizard> {
             ]),
             const SizedBox(height: 12),
             BigButton(
+              fontSize: 19,
               label: 'أضفها ✓',
               onTap: () {
                 final n = name.text.trim();
@@ -410,17 +409,25 @@ class _TripWizardState extends State<TripWizard> {
       case -1:
         Widget m(String e, String t, String s, bool r) => Padding(
               padding: const EdgeInsets.only(bottom: 12),
-              child: SoftCard(
-                padding: const EdgeInsets.all(18),
-                onTap: () {
-                  ret = r;
-                  go(0);
-                },
-                child: Row(children: [
-                  Text(e, style: const TextStyle(fontSize: 42)),
-                  const SizedBox(width: 12),
-                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(t, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)), Text(s, style: const TextStyle(color: C.soft))])),
-                ]),
+              child: Material(
+                color: r ? const Color(0xFFEAF8EE) : Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(22),
+                  onTap: () {
+                    ret = r;
+                    go(0);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
+                    child: Column(children: [
+                      Text(e, style: const TextStyle(fontSize: 44, height: 1.2)),
+                      const SizedBox(height: 6),
+                      Text(t, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: C.ink)),
+                      Text(s, style: const TextStyle(color: C.soft, fontSize: 14)),
+                    ]),
+                  ),
+                ),
               ),
             );
         return Column(children: [
@@ -442,9 +449,9 @@ class _TripWizardState extends State<TripWizard> {
                   width: 92,
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: sel.contains(p['id']) ? const Color(0xFFFFF1E2) : Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: sel.contains(p['id']) ? C.orange : Colors.white, width: 2.5),
+                    color: sel.contains(p['id']) ? const Color(0xFFFFF1E6) : const Color(0xFFF6F3FF),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: sel.contains(p['id']) ? C.orange : Colors.transparent, width: 3),
                   ),
                   child: Stack(children: [
                     Column(children: [
@@ -471,7 +478,7 @@ class _TripWizardState extends State<TripWizard> {
               child: Container(
                 width: 92,
                 height: 118,
-                decoration: BoxDecoration(color: Colors.white60, borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white, width: 2)),
+                decoration: BoxDecoration(color: const Color(0xFFF6F3FF), borderRadius: BorderRadius.circular(18)),
                 child: const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text('➕', style: TextStyle(fontSize: 30)), Text('شخصية', style: TextStyle(fontWeight: FontWeight.w800))]),
               ),
             ),
@@ -497,7 +504,8 @@ class _TripWizardState extends State<TripWizard> {
               hintStyle: const TextStyle(color: Color(0xFFB3BBCB)),
               filled: true,
               fillColor: Colors.white,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE4DEF7), width: 1.5)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: Color(0xFFE4DEF7), width: 1.5)),
             ),
           ),
           const SizedBox(height: 8),
@@ -513,10 +521,10 @@ class _TripWizardState extends State<TripWizard> {
             children: [
               for (final x in list)
                 Material(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
+                  color: const Color(0xFFF6F3FF),
+                  borderRadius: BorderRadius.circular(14),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(14),
                     onTap: () {
                       c = x['c'].toString();
                       go(2);
@@ -534,7 +542,9 @@ class _TripWizardState extends State<TripWizard> {
                 ),
             ],
           ),
-          if (list.isEmpty) const Text('ما لقيت شي 🤔', textAlign: TextAlign.center),
+          if (list.isEmpty) const Text('ما لقيت شي 🤔', textAlign: TextAlign.center, style: muted),
+          const SizedBox(height: 12),
+          AltButton(label: '→ رجوع', onTap: () => go(0)),
         ]);
       case 2:
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -542,25 +552,23 @@ class _TripWizardState extends State<TripWizard> {
           const SizedBox(height: 10),
           if (ret) _h('بطاقة العودة 🇸🇦', 'راجعين لبلدنا 💚') else _h('كم يوم؟ 🗓️'),
           if (!ret)
-            Row(children: [
+            Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
               for (var n = 1; n <= 7; n++)
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () => setState(() => nDays = n),
-                    child: Container(
-                      margin: const EdgeInsets.all(3),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      decoration: BoxDecoration(color: nDays == n ? C.orange : Colors.white, borderRadius: BorderRadius.circular(14)),
-                      child: Text(Learn.ar(n), textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: nDays == n ? Colors.white : C.ink)),
-                    ),
+                GestureDetector(
+                  onTap: () => setState(() => nDays = n),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: nDays == n ? C.orange : const Color(0xFFF2EFFC), shape: BoxShape.circle),
+                    child: Text(Learn.ar(n), style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: nDays == n ? Colors.white : C.ink)),
                   ),
                 ),
             ]),
           const SizedBox(height: 12),
           _pass(back: ret),
           const SizedBox(height: 14),
-          BigButton(label: 'للمطار 🛫', onTap: () => go(3)),
-          TextButton(onPressed: () => go(1), child: const Text('غيّر الدولة', style: TextStyle(fontWeight: FontWeight.w800))),
+          row2(BigButton(label: 'للمطار 🛫', fontSize: 19, onTap: () => go(3)), AltButton(label: 'غيّر الدولة', onTap: () => go(1))),
         ]);
       case 3:
         final no = Learn.ar(100 + (ret ? (c!.codeUnitAt(1) * 7 + c!.codeUnitAt(0)) : (c!.codeUnitAt(0) * 7 + c!.codeUnitAt(1))) % 900);
@@ -572,7 +580,7 @@ class _TripWizardState extends State<TripWizard> {
             return SizedBox(
               height: 70,
               child: Stack(children: [
-                Positioned(left: 0, right: 0, top: 30, child: Container(height: 3, color: Colors.white70)),
+                Positioned(left: 30, right: 30, top: 18, child: Container(height: 3, color: const Color(0xFFCFC6F3))),
                 Positioned(right: 0, top: 6, child: Column(children: [Text(ret ? Learn.flag(c!) : '🇸🇦', style: const TextStyle(fontSize: 26)), Text(ret ? cn['cap'].toString() : 'الرياض', style: const TextStyle(fontSize: 12))])),
                 Positioned(left: 0, top: 6, child: Column(children: [Text(ret ? '🇸🇦' : Learn.flag(c!), style: const TextStyle(fontSize: 26)), Text(ret ? 'الرياض' : cn['cap'].toString(), style: const TextStyle(fontSize: 12))])),
                 AnimatedPositioned(
@@ -587,7 +595,7 @@ class _TripWizardState extends State<TripWizard> {
           }),
           const SizedBox(height: 10),
           Text(say.isEmpty ? (ret ? 'اربطوا الأحزمة… راجعين لبلدنا 💚' : 'اربطوا الأحزمة… ونقول دعاء السفر 🤲') : say,
-              textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF26305A))),
+              textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: C.orange)),
           const SizedBox(height: 14),
           Opacity(opacity: flying ? .5 : 1, child: BigButton(label: 'انطلق ✈️', onTap: () {
             if (!flying) _fly();
@@ -597,7 +605,7 @@ class _TripWizardState extends State<TripWizard> {
         final inf = Learn.info(c!);
         Widget fact(String e, String l, String v) => Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: const Color(0xFFF6F3FF), borderRadius: BorderRadius.circular(14)),
               child: Column(children: [Text(e, style: const TextStyle(fontSize: 24)), Text(l, style: const TextStyle(color: C.soft, fontSize: 12)), Text(v, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800))]),
             );
         return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -671,16 +679,23 @@ class _TripWizardState extends State<TripWizard> {
           for (final o in ops)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: SoftCard(
-                padding: const EdgeInsets.all(14),
-                onTap: () {
-                  HapticFeedback.selectionClick();
-                  setState(() {
-                    picks.add(o);
-                    postcard = true;
-                  });
-                },
-                child: Row(children: [Text(o[2], style: const TextStyle(fontSize: 30)), const SizedBox(width: 12), Expanded(child: Text(o[0], style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)))]),
+              child: Material(
+                color: o == Trips.rest ? const Color(0xFFEAF7EE) : const Color(0xFFF6F3FF),
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() {
+                      picks.add(o);
+                      postcard = true;
+                    });
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    child: Row(children: [Text(o[2], style: const TextStyle(fontSize: 32)), const SizedBox(width: 12), Expanded(child: Text(o[0], style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17, color: C.ink)))]),
+                  ),
+                ),
               ),
             ),
           if (d > 1)
@@ -719,7 +734,7 @@ class _TripWizardState extends State<TripWizard> {
           Text('${first ? (home ? 'ختم جديد في جوازك! 📕' : 'ختم السعودية دخل جوازك! 📕') : 'ختم جديد في جوازك 📕'} وانحفظت الرحلة في سجل الرحلات 🧳', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF34406E))),
           const SizedBox(height: 14),
           if (home && saved != null)
-            BigButton(label: '📸 ألبوم الرحلة', onTap: () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => AlbumScreen(trip: saved!)))),
+            BigButton(label: '📸 ألبوم الرحلة', onTap: () => Navigator.of(context).pushReplacement(cardRoute(AlbumScreen(trip: saved!)))),
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('تمام 💚', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16))),
         ]);
     }
@@ -727,79 +742,66 @@ class _TripWizardState extends State<TripWizard> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top, bottom = MediaQuery.of(context).padding.bottom;
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: SkyBg.gradient),
-        child: ListView(padding: EdgeInsets.fromLTRB(16, top + 8, 16, bottom + 30), children: [
-          Row(children: [
-            IconButton.filledTonal(
-              onPressed: () {
-                if (step <= -1 || step >= 6 || step == 4 || step == 5) {
-                  Navigator.pop(context);
-                } else {
-                  go(step - 1);
-                }
-              },
-              icon: Icon(step <= -1 || step >= 4 ? Icons.close_rounded : Icons.arrow_back_rounded),
-              style: IconButton.styleFrom(backgroundColor: Colors.white70),
-            ),
-            const SizedBox(width: 10),
-            const Text('✈️ رحلة', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
-          ]),
-          const SizedBox(height: 12),
-          AnimatedSwitcher(duration: const Duration(milliseconds: 300), child: KeyedSubtree(key: ValueKey('$step$postcard$d'), child: _body())),
-        ]),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: AnimatedSwitcher(duration: const Duration(milliseconds: 300), child: KeyedSubtree(key: ValueKey('$step$postcard$d'), child: _body())),
+      );
 }
 
-/* ======================= الألبوم والجواز ======================= */
+/* ======================= الألبوم والجواز (نوافذ عائمة مثل الويب) ======================= */
 class AlbumScreen extends StatelessWidget {
   final Map<String, dynamic> trip;
   const AlbumScreen({super.key, required this.trip});
   @override
   Widget build(BuildContext context) {
-    final t = trip, top = MediaQuery.of(context).padding.top;
+    final t = trip;
     final ret = t['ret'] == 1 || t['ret'] == true;
     final cn = Trips.byCode(t['c'].toString()) ?? {'n': t['c']};
     final ppl = (t['people'] as List?) ?? [];
     final hs = Trips.heroes(ppl);
     final picks = ((t['picks'] as List?) ?? []).map((p) => (p as List).map((x) => x.toString()).toList()).toList();
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: SkyBg.gradient),
-        child: ListView(padding: EdgeInsets.fromLTRB(16, top + 8, 16, 30), children: [
-          Row(children: [
-            IconButton.filledTonal(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded), style: IconButton.styleFrom(backgroundColor: Colors.white70)),
-            const SizedBox(width: 10),
-            Expanded(child: Text(ret ? '🇸🇦 العودة للسعودية' : '${Learn.flag(t['c'].toString())} رحلة ${cn['n']}', style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF26305A)))),
-          ]),
-          Text('${ret ? 'من ${(Trips.byCode(t['from'].toString()) ?? {'n': t['from']})['n']} ${Learn.flag(t['from'].toString())}' : Trips.days[((t['days'] as num?) ?? 0).toInt().clamp(0, 7)]} · ${Trips.date((t['at'] as num?) ?? 0, year: true)}',
-              textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF34406E), fontWeight: FontWeight.w700)),
-          const SizedBox(height: 10),
-          Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-            for (final p in ppl) Column(children: [KidFace(kid: Trips.kidOf(p as Map), size: 44), Text(p['n'].toString(), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700))]),
-          ]),
-          const SizedBox(height: 12),
-          if (ret)
-            _card(SceneArt(scene: 'desert', prop: '🇸🇦', heroes: hs, radius: 18), 'أهلًا بكم في بلدكم 💚', '🇸🇦')
-          else
-            for (var i = 0; i < picks.length; i++) _card(SceneArt(scene: picks[i][1], prop: picks[i][2], heroes: hs, radius: 18), 'اليوم ${i + 1 < Trips.dayN.length ? Trips.dayN[i + 1] : Learn.ar(i + 1)}: ${picks[i][0]} ${picks[i][2]}', null),
-        ]),
-      ),
-    );
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 6),
+      Text(ret ? '🇸🇦 العودة للسعودية' : '${Learn.flag(t['c'].toString())} رحلة ${cn['n']}', textAlign: TextAlign.center, style: h2),
+      Text('${ret ? 'من ${(Trips.byCode(t['from'].toString()) ?? {'n': t['from']})['n']} ${Learn.flag(t['from'].toString())}' : Trips.days[((t['days'] as num?) ?? 0).toInt().clamp(0, 7)]} · ${Trips.date((t['at'] as num?) ?? 0, year: true)}',
+          textAlign: TextAlign.center, style: muted),
+      const SizedBox(height: 4),
+      Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
+        for (final p in ppl) Column(children: [KidFace(kid: Trips.kidOf(p as Map), size: 38), Text(p['n'].toString(), style: const TextStyle(fontSize: 12, color: C.ink))]),
+      ]),
+      const SizedBox(height: 12),
+      if (ret)
+        _card(SceneArt(scene: 'desert', prop: '🇸🇦', heroes: hs, radius: 18), 'أهلًا بكم في بلدكم 💚', '', '🇸🇦', 0)
+      else
+        for (var i = 0; i < picks.length; i++) _card(SceneArt(scene: picks[i][1], prop: picks[i][2], heroes: hs, radius: 18), 'اليوم ${i + 1 < Trips.dayN.length ? Trips.dayN[i + 1] : Learn.ar(i + 1)}:', ' ${picks[i][0]} ${picks[i][2]}', null, i),
+      AltButton(label: 'إغلاق', onTap: () => Navigator.pop(context)),
+    ]);
   }
 
-  Widget _card(Widget art, String t, String? stamp) => Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: SoftCard(
-          padding: const EdgeInsets.all(8),
+  // .postcard: أبيض، مايل شوي، وختم دائري منقّط
+  Widget _card(Widget art, String b, String rest, String? stamp, int i) => Transform.rotate(
+        angle: (i.isEven ? -1 : 1) * math.pi / 180,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x222B2350), blurRadius: 18, offset: Offset(0, 6))]),
           child: Column(children: [
-            Stack(children: [art, if (stamp != null) Positioned(top: 6, left: 8, child: Text(stamp, style: const TextStyle(fontSize: 30)))]),
-            Padding(padding: const EdgeInsets.all(8), child: Text(t, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800))),
+            Stack(children: [
+              art,
+              if (stamp != null)
+                Positioned(
+                  top: 8,
+                  left: 8,
+                  child: Transform.rotate(
+                    angle: -12 * math.pi / 180,
+                    child: Container(width: 52, height: 52, alignment: Alignment.center, decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: C.orange, width: 3)), child: Text(stamp, style: const TextStyle(fontSize: 30))),
+                  ),
+                ),
+            ]),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
+              child: Text.rich(TextSpan(children: [TextSpan(text: b, style: const TextStyle(fontWeight: FontWeight.w800)), TextSpan(text: rest)]), textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, color: C.ink)),
+            ),
           ]),
         ),
       );
@@ -809,7 +811,6 @@ class PassportScreen extends StatelessWidget {
   const PassportScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
     final map = <String, (int, num)>{};
     for (final t in Family.I.allTrips) {
       final c = t['c'].toString(), at = (t['at'] as num?) ?? 0;
@@ -821,46 +822,50 @@ class PassportScreen extends StatelessWidget {
     }
     final codes = map.keys.toList()..sort((a, b) => map[a]!.$2.compareTo(map[b]!.$2));
     final total = Learn.countries.length + 1;
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF0E5A34), Color(0xFF167A47), C.skyPale], begin: Alignment.topCenter, end: Alignment.bottomCenter, stops: [0, .3, .7])),
-        child: ListView(padding: EdgeInsets.fromLTRB(18, top + 10, 18, 30), children: [
-          Row(children: [
-            IconButton.filledTonal(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded), style: IconButton.styleFrom(backgroundColor: Colors.white70)),
-            const SizedBox(width: 10),
-            const Text('🇸🇦 جواز سفر سراج', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white)),
-          ]),
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 44),
+      Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0E6B3B), Color(0xFF0A4F2C)]), borderRadius: BorderRadius.circular(22)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('🇸🇦', textAlign: TextAlign.center, style: TextStyle(fontSize: 36, height: 1.2)),
+          const Text('جواز سفر سراج', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
+          Text('زرت ${Learn.ar(codes.length)} من ${Learn.ar(total)} دولة', textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Color(0xD9FFFFFF))),
           const SizedBox(height: 8),
-          Text('زرت ${Learn.ar(codes.length)} من ${Learn.ar(total)} دولة', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: math.max(.02, codes.length / total), minHeight: 10, color: const Color(0xFFFFD23F), backgroundColor: Colors.white24)),
-          const SizedBox(height: 16),
-          if (codes.isEmpty)
-            const SoftCard(padding: EdgeInsets.all(26), child: Text('الجواز فاضي… سافر وخذ أول ختم ✈️', textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)))
-          else
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              children: [
-                for (var i = 0; i < codes.length; i++)
-                  Transform.rotate(
-                    angle: (((i * 37) % 24) - 12) * math.pi / 180,
-                    child: Container(
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: const Color(0xFFD33A3A).withValues(alpha: .6), width: 2.5)),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(Learn.flag(codes[i]), style: const TextStyle(fontSize: 34)),
-                        FittedBox(fit: BoxFit.scaleDown, child: Text((Trips.byCode(codes[i]) ?? {'n': codes[i]})['n'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13))),
-                        Text(map[codes[i]]!.$1 > 1 ? '×${Learn.ar(map[codes[i]]!.$1)}' : (map[codes[i]]!.$2 > 0 ? Trips.date(map[codes[i]]!.$2) : ''), style: const TextStyle(fontSize: 11, color: C.soft)),
-                      ]),
-                    ),
+          ClipRRect(borderRadius: BorderRadius.circular(9), child: LinearProgressIndicator(value: math.max(.02, codes.length / total), minHeight: 10, color: const Color(0xFFFFD35C), backgroundColor: const Color(0x33FFFFFF))),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: const Color(0xFFFFF9EC), borderRadius: BorderRadius.circular(16)),
+            child: codes.isEmpty
+                ? const Text('الجواز فاضي… سافر وخذ أول ختم ✈️', textAlign: TextAlign.center, style: muted)
+                : GridView.count(
+                    crossAxisCount: 3,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    padding: EdgeInsets.zero,
+                    children: [
+                      for (var i = 0; i < codes.length; i++)
+                        Transform.rotate(
+                          angle: (((i * 37) % 24) - 12) * math.pi / 180,
+                          child: Container(
+                            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFC8452B), width: 3)),
+                            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              Text(Learn.flag(codes[i]), style: const TextStyle(fontSize: 34, height: 1.1)),
+                              FittedBox(fit: BoxFit.scaleDown, child: Text((Trips.byCode(codes[i]) ?? {'n': codes[i]})['n'].toString(), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: Color(0xFF8A2C1A)))),
+                              Text(map[codes[i]]!.$1 > 1 ? '×${Learn.ar(map[codes[i]]!.$1)}' : (map[codes[i]]!.$2 > 0 ? Trips.date(map[codes[i]]!.$2) : ''), style: const TextStyle(fontSize: 11.5, color: Color(0xFF8A2C1A))),
+                            ]),
+                          ),
+                        ),
+                    ],
                   ),
-              ],
-            ),
+          ),
         ]),
       ),
-    );
+      const SizedBox(height: 14),
+      AltButton(label: 'إغلاق', onTap: () => Navigator.pop(context)),
+    ]);
   }
 }

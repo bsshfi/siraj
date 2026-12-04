@@ -6,18 +6,13 @@ import 'package:flutter/services.dart';
 import '../family.dart';
 import '../learn.dart';
 import '../theme.dart';
+import 'game_card.dart';
 
 /// رمز وليّ الأمر (٤ أرقام) — يحمي الإعدادات من الصغار.
 /// لو ما فيه رمز (نسخة بدون عائلة) نسأل سؤال ضرب بدلها (سياسة العائلات في Google Play)
 Future<bool> askPin(BuildContext context, {String hint = 'للإعدادات والمتابعة'}) async {
   final pin = Family.I.pin;
-  final ok = await showModalBottomSheet<bool>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
-    builder: (_) => pin.length == 4 ? _PinPad(pin: pin, hint: hint) : const _MathGate(),
-  );
+  final ok = await openCard<bool>(context, pin.length == 4 ? _PinPad(pin: pin, hint: hint) : const _MathGate(), maxWidth: 380, close: false, bg: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFF4F0FF)]));
   return ok == true;
 }
 
@@ -64,13 +59,12 @@ class _PinPadState extends State<_PinPad> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).padding.bottom;
     return Padding(
-      padding: EdgeInsets.fromLTRB(28, 18, 28, bottom + 16),
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 64, height: 64, decoration: BoxDecoration(color: const Color(0xFFFFF1E2), borderRadius: BorderRadius.circular(22)), child: const Icon(Icons.lock_rounded, color: C.orange, size: 34)),
         const SizedBox(height: 8),
-        const Text('رمز وليّ الأمر', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        const Text('رمز وليّ الأمر', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF2E2A6B))),
         Text(widget.hint, style: const TextStyle(color: C.soft, fontWeight: FontWeight.w600)),
         const SizedBox(height: 16),
         AnimatedBuilder(

@@ -8,6 +8,7 @@ import '../family.dart';
 import '../learn.dart';
 import '../nav.dart';
 import '../theme.dart';
+import '../widgets/game_card.dart';
 import '../tts.dart';
 import '../widgets/common.dart';
 import '../widgets/scene.dart';
@@ -161,7 +162,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           return Wrap(spacing: 7, runSpacing: 7, children: [
             for (var i = 0; i < man.length; i++)
               GestureDetector(
-                onTap: () => _sheet(context, '🌙 ${man[i][0]}', 'معناها: ${man[i][1]}\n\n${man[i][2]}'),
+                onTap: () => openCard(context, SpaceCard('m', i)),
                 child: Container(
                   width: w,
                   constraints: BoxConstraints(minHeight: i == mi ? 83 : 63),
@@ -216,7 +217,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
               for (var i = 0; i < planets.length; i++)
                 GestureDetector(
-                  onTap: () => _planet(context, planets[i], const []),
+                  onTap: () => openCard(context, SpaceCard('p', i)),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 1),
                     child: Center(child: SvgPicture.string(planetSvg(planets[i]), width: (((planets[i]['s'] as num?) ?? 30) * 1.25).roundToDouble())),
@@ -230,7 +231,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: _wcard(
-              onTap: () => _planet(context, planets[i], const []),
+              onTap: () => openCard(context, SpaceCard('p', i)),
               child: Row(children: [
                 SvgPicture.string(planetSvg(planets[i]), width: 64),
                 const SizedBox(width: 10),
@@ -255,7 +256,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: _wcard(
-              onTap: () => _sheet(context, '${st[0]} ${st[1]}', st[2]),
+              onTap: () => openCard(context, SpaceCard('s', Learn.stars.indexOf(st))),
               child: Row(children: [
                 Text(st[0], style: const TextStyle(fontSize: 34)),
                 const SizedBox(width: 10),
@@ -282,13 +283,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
             fontSize: 19,
             onTap: () {
               final qs = [...Learn.spaceQuiz]..shuffle();
-              Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => QuizScreen(
-                        title: 'اختبار رواد الفضاء',
+              openCard(
+                  context,
+                  QuizScreen(
+                        title: '🧠 اختبار الفضاء',
                         colors: const [C.night1, Color(0xFF3A3F78), Color(0xFF8C86C9)],
                         questions: qs.take(5).map((r) => QuizQ(prompt: r[0], answer: r[1], wrong: r.sublist(2), big: '🪐')).toList(),
                         onDone: (s, n) => Family.I.logAct('space', s: 'quiz', score: s),
-                      )));
+                      ));
             },
           ),
         ]),
@@ -383,73 +385,167 @@ class _ExploreScreenState extends State<ExploreScreen> {
           child: Padding(padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10), child: child),
         ),
       );
+}
 
-  void _planet(BuildContext context, Map<String, dynamic> p, List<Color> cs) {
-    HapticFeedback.lightImpact();
-    Family.I.logAct('space', s: p['e'].toString());
-    final facts = ((p['f'] as List?) ?? []).map((x) => x.toString()).toList();
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .75,
-        maxChildSize: .92,
-        builder: (_, sc) => ListView(controller: sc, padding: const EdgeInsets.fromLTRB(22, 18, 22, 30), children: [
-          Center(child: SvgPicture.string(planetSvg(p), width: 130)),
-          const SizedBox(height: 10),
-          Text('${p['n']}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
-          Text('${p['e']}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: C.soft, fontWeight: FontWeight.w700)),
-          const SizedBox(height: 12),
-          for (final row in [
-            ('☀️', 'بُعده عن الشمس', p['d']),
-            ('📏', 'حجمه', p['sz']),
-            ('🕐', 'طول اليوم', p['day']),
-            ('📅', 'طول السنة', '${Learn.ar(p['yr'] ?? '')} يومًا من أيامنا'),
-            ('🌙', 'أقماره', p['mo']),
-            ('🌡️', 'الحرارة', p['t']),
-          ])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(children: [
-                Text(row.$1, style: const TextStyle(fontSize: 22)),
-                const SizedBox(width: 10),
-                Text('${row.$2}: ', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                Expanded(child: Text('${row.$3 ?? ''}', style: const TextStyle(fontSize: 16, color: C.soft, fontWeight: FontWeight.w600))),
-              ]),
-            ),
-          const SizedBox(height: 6),
-          for (final f in facts)
-            Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFF3EEFF), borderRadius: BorderRadius.circular(16)),
-              child: Text('✨ $f', style: const TextStyle(fontSize: 16, height: 1.6, fontWeight: FontWeight.w600)),
-            ),
-          const SizedBox(height: 6),
-          BigButton(label: 'اقرأ لي', icon: Icons.record_voice_over_rounded, onTap: () => Voice.stop().then((_) => Voice.speak('${p['n']}. ${facts.join(' ')}', .45))),
-        ]),
-      ),
-    ).whenComplete(Voice.stop);
+/// بطاقات الفضاء (Space.mansion / planet / star في الويب) مع السابق والتالي
+class SpaceCard extends StatefulWidget {
+  final String kind; // m منزلة · p كوكب · s نجم
+  final int i;
+  const SpaceCard(this.kind, this.i, {super.key});
+  @override
+  State<SpaceCard> createState() => _SpaceCardState();
+}
+
+class _SpaceCardState extends State<SpaceCard> with SingleTickerProviderStateMixin {
+  late int i = widget.i;
+  late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(seconds: 18))..repeat();
+
+  @override
+  void initState() {
+    super.initState();
+    _say();
   }
 
-  void _sheet(BuildContext context, String title, String body) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 30),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(title, style: const TextStyle(fontSize: 19.5, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
-          Text(body, textAlign: TextAlign.center, style: const TextStyle(fontSize: 17, height: 1.6, fontWeight: FontWeight.w600)),
-          const SizedBox(height: 10),
-          SpeakButton('$title. $body'.replaceAll('🌙', '')),
+  @override
+  void dispose() {
+    _spin.dispose();
+    Voice.stop();
+    super.dispose();
+  }
+
+  void _say() {
+    String t;
+    if (widget.kind == 'm') {
+      final m = Learn.mansions[i];
+      t = '${m[0]}. معنى اسمها ${m[1]}. ${m[2]}';
+    } else if (widget.kind == 's') {
+      final s = Learn.stars[i];
+      t = '${s[1]}. ${s[2]}';
+    } else {
+      final p = Learn.planets[i];
+      t = '${p['n']}. ${((p['f'] as List?) ?? []).join(' ')}';
+    }
+    if (Family.I.voice) Voice.stop().then((_) => Voice.speak(t, .45));
+    Family.I.logAct('space', s: widget.kind == 'p' ? '${Learn.planets[i]['e']}' : '${widget.kind}$i');
+  }
+
+  void _go(int d) {
+    final n = widget.kind == 'm' ? 28 : widget.kind == 'p' ? 8 : Learn.stars.length;
+    HapticFeedback.selectionClick();
+    setState(() => i = (i + d + n) % n);
+    _say();
+  }
+
+  Widget _nav(String a, String b) => Padding(padding: const EdgeInsets.only(top: 10), child: row2(AltButton(label: '→ $a', onTap: () => _go(-1)), AltButton(label: '$b ←', onTap: () => _go(1))));
+
+  Widget _gq(String t) => GqBox(Text(t, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: C.ink, height: 1.6)));
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.kind == 'm') {
+      final m = Learn.mansions[i];
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SizedBox(height: 14),
+        Text(i == Learn.mansionIdx() ? '🌙' : '✨', textAlign: TextAlign.center, style: const TextStyle(fontSize: 60, height: 1.2)),
+        Text(m[0], textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: C.ink, height: 1.5)),
+        Text('المنزلة رقم ${Learn.ar(i + 1)} · معنى اسمها: ${m[1]}', textAlign: TextAlign.center, style: muted),
+        const SizedBox(height: 6),
+        _gq(m[2]),
+        _nav('السابقة', 'التالية'),
+      ]);
+    }
+    if (widget.kind == 's') {
+      final s = Learn.stars[i];
+      return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SizedBox(height: 14),
+        Text(s[0], textAlign: TextAlign.center, style: const TextStyle(fontSize: 90, height: 1.15)),
+        Text(s[1], textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: C.ink, height: 1.5)),
+        _gq(s[2]),
+      ]);
+    }
+    final p = Learn.planets[i], e = Learn.planets[2];
+    final facts = ((p['f'] as List?) ?? []).map((x) => x.toString()).toList();
+    final yr = (p['yr'] as num).toInt(), r = (p['r'] as num?)?.toDouble() ?? 1;
+    final hs = currentHeroes();
+    final age = hs.isNotEmpty && hs.first.age > 0 ? ([4, 7, 10][(hs.first.age - 1).clamp(0, 2)]) : 10;
+    String there = '';
+    if (yr != 365) {
+      final v = age * 365 / yr;
+      there = v >= 1 ? 'عمرك هناك تقريبًا ${Learn.ar((v * 10).round() / 10)} سنة' : 'ما كمّلت سنة وحدة هناك! 😄 (${Learn.ar((v * 100).round())}٪ من سنة)';
+    }
+    final pw = r > 1 ? 110.0 : (80 * r).roundToDouble(), ew = r > 1 ? math.max(8.0, (110 / r).roundToDouble()) : 80.0;
+    Widget ball(double w, Map q) {
+      final c = (q['c'] as List).map((x) => hexColor(x.toString())).toList();
+      return Container(width: w, height: w, decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(center: const Alignment(-.3, -.4), colors: c)));
+    }
+
+    Widget stat(String l, String v) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+          decoration: BoxDecoration(color: const Color(0xFFF4F1FF), borderRadius: BorderRadius.circular(12)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(l, style: const TextStyle(fontSize: 13, color: C.soft, height: 1.4)),
+            Text(v, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: C.ink, height: 1.4)),
+          ]),
+        );
+    final stats = [
+      ('📏 الحجم', '${p['sz']}'),
+      ('☀️ البعد عن الشمس', '${p['d']}'),
+      ('🌗 طول اليوم', '${p['day']}'),
+      ('🗓️ طول السنة', yr == 365 ? '٣٦٥ يومًا' : yr < 1000 ? '${Learn.ar(yr)} يومًا' : 'حوالي ${Learn.ar((yr / 365).round())} سنة من سنواتنا'),
+      ('🌙 الأقمار', '${p['mo']}'),
+      ('🌡️ الحرارة', '${p['t']}'),
+    ];
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 8),
+      Center(child: RotationTransition(turns: _spin, child: SvgPicture.string(_ExploreScreenState.planetSvg(p), width: 160))),
+      Text.rich(
+        TextSpan(children: [
+          TextSpan(text: '${p['n']} '),
+          TextSpan(text: '${p['e']}', style: const TextStyle(fontSize: 15, color: C.soft, fontWeight: FontWeight.w600)),
         ]),
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: C.ink, height: 1.5),
       ),
-    ).whenComplete(Voice.stop);
+      Text('الكوكب رقم ${Learn.ar(i + 1)} من الشمس', textAlign: TextAlign.center, style: muted),
+      if (r != 1) ...[
+        Container(
+          margin: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1E2350), Color(0xFF3B2F7A)]), borderRadius: BorderRadius.circular(16)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Column(children: [ball(pw, p), const SizedBox(height: 4), Text('${p['n']}', style: const TextStyle(color: Color(0xFFE4E0FF), fontSize: 12.5))]),
+            const SizedBox(width: 18),
+            Column(children: [ball(ew, e), const SizedBox(height: 4), const Text('الأرض', style: TextStyle(color: Color(0xFFE4E0FF), fontSize: 12.5))]),
+          ]),
+        ),
+        const Padding(padding: EdgeInsets.only(top: 4), child: Text('الحجم الحقيقي بالمقارنة 👆', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: C.soft))),
+      ],
+      const SizedBox(height: 8),
+      GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 6,
+        crossAxisSpacing: 6,
+        childAspectRatio: 2.6,
+        padding: EdgeInsets.zero,
+        children: [for (final s in stats) stat(s.$1, s.$2)],
+      ),
+      if (there.isNotEmpty)
+        Container(
+          margin: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: const Color(0xFFFFF0E0), borderRadius: BorderRadius.circular(12)),
+          child: Text('🎂 لو عمرك ${Learn.ar(age)} سنين على الأرض، $there', style: const TextStyle(fontSize: 14.5, color: Color(0xFF9A4D08), fontWeight: FontWeight.w700)),
+        ),
+      for (final f in facts)
+        Container(
+          margin: const EdgeInsets.only(top: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(color: const Color(0xFFFFF7EC), borderRadius: BorderRadius.circular(12)),
+          child: Text('💡 $f', style: const TextStyle(fontSize: 15, height: 1.7, color: C.ink)),
+        ),
+      _nav('السابق', 'التالي'),
+    ]);
   }
 }

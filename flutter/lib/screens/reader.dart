@@ -9,6 +9,7 @@ import '../learn.dart';
 import '../theme.dart';
 import '../tonight_logic.dart';
 import '../tts.dart';
+import '../widgets/game_card.dart';
 import '../widgets/scene.dart';
 
 /// يفتح قصة بأبطال الليلة (مع انتقال ناعم)
@@ -63,14 +64,11 @@ Future<void> pickVoice(BuildContext context, Kid? k) async {
     return;
   }
   final cur = k == null ? null : Family.I.kv[k.id];
-  await showModalBottomSheet(
-    context: context,
-    backgroundColor: Colors.white,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-    builder: (ctx) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+  await openCard(
+    context,
+    Builder(
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.only(top: 6),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Text('🗣️', style: TextStyle(fontSize: 44)),
           Text('بأي صوت تبي القصة${k != null ? ' يا ${k.name}' : ''}؟', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
@@ -81,7 +79,7 @@ Future<void> pickVoice(BuildContext context, Kid? k) async {
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: cur is Map && cur['n'] == x['n'] && cur['p'] == x['p'] && cur['r'] == x['r'] ? const Color(0xFFFFF1E2) : const Color(0xFFF4F7FC),
+                color: cur is Map && cur['n'] == x['n'] && cur['p'] == x['p'] && cur['r'] == x['r'] ? const Color(0xFFFFF1E2) : const Color(0xFFF6F3FF),
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(children: [
@@ -122,6 +120,9 @@ class ReaderScreen extends StatefulWidget {
   State<ReaderScreen> createState() => _ReaderScreenState();
 }
 
+/// نسخة العرض: تقلّب صفحات القارئ للتصوير
+final readerDemoJump = ValueNotifier<int>(-1);
+
 class _ReaderScreenState extends State<ReaderScreen> {
   late PageController _pc;
   int _i = 0;
@@ -150,10 +151,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
       _hist = ((r['hist'] as List?) ?? []).map((x) => (x as num).toInt()).toList();
     }
     _pc = PageController(initialPage: _i);
+    readerDemoJump.addListener(_demoJ);
     applyKidVoice(_hero).then((r) {
       _rate = r;
       if (f.voice && mounted) _say(_i);
     });
+  }
+
+  void _demoJ() {
+    final v = readerDemoJump.value;
+    if (v >= 0 && _pc.hasClients) _pc.jumpToPage(v < 99 ? v : _total - 1);
   }
 
   String _sayText(int i) {
@@ -267,6 +274,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
   @override
   void dispose() {
     _auto = false;
+    readerDemoJump.removeListener(_demoJ);
     _sleepT?.cancel();
     Voice.stop();
     _pc.dispose();

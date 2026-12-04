@@ -21,12 +21,21 @@ import 'screens/kid_editor.dart';
 import 'screens/sounds.dart';
 import 'widgets/pin.dart';
 import 'screens/explore.dart';
+import 'screens/reader.dart';
+import 'screens/link.dart';
+import 'screens/settings.dart';
+import 'screens/info.dart';
+import 'screens/me.dart';
+import 'screens/story_games.dart';
+import 'screens/trips.dart';
+import 'screens/english.dart';
 import 'screens/sky_screen.dart';
 import 'screens/parents.dart';
 import 'screens/play_learn.dart';
 import 'screens/setup.dart';
 import 'screens/tonight.dart';
 import 'theme.dart';
+import 'widgets/game_card.dart';
 import 'widgets/stk.dart';
 import 'wamd_stats.dart';
 
@@ -217,8 +226,89 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     await page('games', 3, learn: 0, key: 'learn');
     await page('dash', 4, key: 'dash');
     Nav.go(0);
+    await Future.delayed(const Duration(seconds: 1));
+    await _innerTour(shot);
     // ignore: avoid_print
     print('SIRAJSHOT done');
+  }
+
+  /// أكبر قائمة قابلة للتمرير في أعلى صفحة/نافذة مفتوحة
+  ScrollableState? _topScroll() {
+    ScrollableState? best;
+    void walk(Element e) {
+      if (e is StatefulElement && e.state is ScrollableState) {
+        final s = e.state as ScrollableState;
+        if (s.position.axis == Axis.vertical && s.position.hasContentDimensions && s.position.maxScrollExtent > 0) best = s;
+      }
+      e.visitChildren(walk);
+    }
+
+    final c = Shell.nav.currentState?.overlay?.context;
+    if (c != null) (c as Element).visitChildren(walk);
+    return best;
+  }
+
+  /// الصفحات الداخلية للمقارنة مع الويب
+  Future<void> _innerTour(Future<void> Function(String) shot) async {
+    final nav = Shell.nav.currentState!;
+    BuildContext ctx() => nav.overlay!.context;
+    Future<void> scrolled(String n, {int max = 3}) async {
+      await Future.delayed(const Duration(milliseconds: 900));
+      for (var i = 0; i < max; i++) {
+        final s = _topScroll();
+        if (i > 0) {
+          if (s == null || i * 640.0 > s.position.maxScrollExtent + 300) break;
+          s.position.jumpTo((i * 640.0).clamp(0, s.position.maxScrollExtent));
+        }
+        await shot('$n-$i');
+      }
+    }
+
+    Future<void> open(String n, Future<void> Function() o, {int max = 3}) async {
+      o();
+      await scrolled(n, max: max);
+      nav.popUntil((r) => r.isFirst);
+      await Future.delayed(const Duration(milliseconds: 700));
+    }
+
+    // القارئ
+    openStory(ctx(), Library.stories.first);
+    await shot('i-reader-0');
+    readerDemoJump.value = 5;
+    await shot('i-reader-1');
+    readerDemoJump.value = 99;
+    await shot('i-reader-2');
+    readerDemoJump.value = -1;
+    nav.popUntil((r) => r.isFirst);
+    await Future.delayed(const Duration(milliseconds: 700));
+    final c = ctx;
+    final demos = <(String, Future<void> Function(), int)>[
+      ('i-settings', () => nav.push(MaterialPageRoute(builder: (_) => const SettingsScreen())), 4),
+      ('i-kid', () => nav.push(MaterialPageRoute(builder: (_) => KidEditor(kid: Family.I.kidMaps.isNotEmpty ? Family.I.kidMaps.first : null))), 2),
+      ('i-who', () => nav.push(MaterialPageRoute(builder: (_) => const WhoScreen())), 1),
+      ('i-pin', () => askPin(c()), 1),
+      ('i-en-game', () => openCard(c(), EnGame.words(Learn.words.keys.first)), 1),
+      ('i-en-reading', () => openCard(c(), const ReadingScreen(i: 0)), 2),
+      ('i-en-dialog', () => openCard(c(), const DialogScreen(i: 0)), 2),
+      ('i-en-phon', () => openCard(c(), const PhonicsScreen()), 2),
+      ('i-en-trace', () => openCard(c(), const TraceScreen()), 1),
+      ('i-en-fam', () => openCard(c(), const FamiliesScreen()), 2),
+      ('i-en-sight', () => openCard(c(), const SightScreen()), 1),
+      ('i-trip', () => openCard(c(), const TripWizard()), 1),
+      ('i-sp-mansion', () => openCard(c(), const SpaceCard('m', 3)), 1),
+      ('i-sp-planet', () => openCard(c(), const SpaceCard('p', 2)), 2),
+      ('i-sp-star', () => openCard(c(), const SpaceCard('s', 1)), 1),
+      ('i-quiz', () => openCard(c(), QuizScreen(title: '🧠 اختبار الفضاء', questions: [for (final r in Learn.spaceQuiz.take(5)) QuizQ(prompt: r[0], answer: r[1], wrong: r.sublist(2))])), 1),
+      ('i-flag', () => openCard(c(), QuizScreen(title: '🚩 لعبة الأعلام', questions: [QuizQ(prompt: 'علم أي دولة؟', answer: 'تنزانيا', wrong: const ['توفالو', 'الجزائر', 'باربادوس'], big: '🇹🇿')])), 1),
+      ('i-puzzle', () => openCard(c(), PuzzleScreen(story: StoryGames.story(), heroes: currentHeroes()), maxWidth: 560), 1),
+      ('i-adhkar', () => openCard(c(), AdhkarScreen(kid: currentHeroes().first)), 1),
+      ('i-sounds', () => openCard(c(), const SoundsScreen()), 1),
+      ('i-about', () => openCard(c(), const AboutScreen()), 2),
+      ('i-passport', () => openCard(c(), const PassportScreen()), 1),
+    ];
+    for (final x in demos) {
+      await open(x.$1, x.$2, max: x.$3);
+    }
   }
 
   /// جولة سريعة أول مرة على جهاز الطفل
@@ -301,7 +391,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
               elevation: 6,
               child: InkWell(
                 borderRadius: BorderRadius.circular(22),
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SoundsScreen())),
+                onTap: () => openCard(context, const SoundsScreen()),
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
                   child: Row(children: [

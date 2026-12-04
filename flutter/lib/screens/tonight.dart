@@ -9,6 +9,7 @@ import '../family.dart';
 import '../learn.dart';
 import '../nav.dart';
 import '../theme.dart';
+import '../widgets/game_card.dart';
 import '../tonight_logic.dart';
 import '../widgets/moon_reader.dart';
 import '../widgets/pin.dart';
@@ -340,8 +341,8 @@ class _TonightScreenState extends State<TonightScreen> {
     );
   }
 
-  void _adhkar(BuildContext context, Kid k) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => AdhkarScreen(kid: k))).then((_) => _r());
-  void _sounds(BuildContext context) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SoundsScreen()));
+  void _adhkar(BuildContext context, Kid k) => openCard(context, AdhkarScreen(kid: k)).then((_) => _r());
+  void _sounds(BuildContext context) => openCard(context, const SoundsScreen());
 
   Widget _tag(String t, Color bg, Color fg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),

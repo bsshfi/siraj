@@ -11,6 +11,7 @@ import '../data.dart';
 import '../family.dart';
 import '../learn.dart';
 import '../theme.dart';
+import '../widgets/game_card.dart';
 import '../tonight_logic.dart';
 import '../widgets/common.dart';
 import '../widgets/scene.dart';
@@ -109,27 +110,34 @@ class _StoryGamesCardState extends State<StoryGamesCard> {
       return;
     }
     final hs = currentHeroes();
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: .7,
-        builder: (_, sc) => ListView(controller: sc, padding: const EdgeInsets.all(16), children: [
-          const Text('اختر القصة', textAlign: TextAlign.center, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
+    openCard(
+      context,
+      Builder(
+        builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const CardHead('📚 اختر القصة', sub: 'قصص قرأتوها'),
           for (final s in list.take(30))
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(vertical: 4),
-              leading: SizedBox(width: 90, child: SceneArt(scene: s.scene, radius: 12)),
-              title: Text(fillTemplate(s.title, hs.first, friends: hs.sublist(1)), style: const TextStyle(fontWeight: FontWeight.w800)),
-              onTap: () {
-                StoryGames.forced = s.id;
-                Navigator.pop(ctx);
-                setState(() {});
-              },
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Material(
+                color: const Color(0xFFF6F3FF),
+                borderRadius: BorderRadius.circular(16),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () {
+                    StoryGames.forced = s.id;
+                    Navigator.pop(ctx);
+                    setState(() {});
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Row(children: [
+                      SizedBox(width: 84, child: SceneArt(scene: s.scene, radius: 12)),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(fillTemplate(s.title, hs.first, friends: hs.sublist(1)), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5, color: C.ink))),
+                    ]),
+                  ),
+                ),
+              ),
             ),
         ]),
       ),
@@ -141,13 +149,13 @@ class _StoryGamesCardState extends State<StoryGamesCard> {
     HapticFeedback.lightImpact();
     Widget w;
     if (kind == 'quiz') {
-      w = QuizScreen(title: '❓ سؤال وجواب', questions: StoryGames.quiz(st, hs), onDone: (s, _) => StoryGames.log('quiz', st, s));
+      w = QuizScreen(title: '❓ سؤال', questions: StoryGames.quiz(st, hs), onDone: (s, _) => StoryGames.log('quiz', st, s));
     } else if (kind == 'puzzle') {
       w = PuzzleScreen(story: st, heroes: hs);
     } else {
       w = ColorScreen(story: st, heroes: hs);
     }
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => w));
+    await openCard(context, w, maxWidth: 560);
     _loadGal();
   }
 
@@ -320,20 +328,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top;
     final art = SceneArt(scene: page.scene, prop: page.prop, heroes: Tonight.artHeroes(widget.story, widget.heroes, page), radius: 0);
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: SkyBg.gradient),
-        child: ListView(padding: EdgeInsets.fromLTRB(16, top + 8, 16, 30), children: [
-          Row(children: [
-            IconButton.filledTonal(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded), style: IconButton.styleFrom(backgroundColor: Colors.white70)),
-            const SizedBox(width: 10),
-            const Text('🧩 أحجية الصورة', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF26305A))),
-          ]),
-          const SizedBox(height: 6),
-          Text(_done ? '' : 'اضغط قطعتين عشان تبدّلهم', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF34406E), fontWeight: FontWeight.w700)),
-          const SizedBox(height: 10),
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          CardHead('🧩 أحجية الصورة', sub: _done ? null : 'اضغط قطعتين عشان تبدّلهم'),
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: AspectRatio(
@@ -366,15 +363,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               }),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           if (_done) ...[
-            Text('🎉 أحسنت! رتّبت الصورة في ${Learn.ar(moves)} حركة', textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Color(0xFF26305A))),
+            Text('🎉 أحسنت! رتّبت الصورة في ${Learn.ar(moves)} حركة', textAlign: TextAlign.center, style: fbStyle),
             const SizedBox(height: 12),
-            BigButton(label: 'أحجية ثانية 🔁', onTap: () => setState(_new)),
-          ],
-        ]),
-      ),
-    );
+            row2(BigButton(label: 'أحجية ثانية 🔁', fontSize: 18, onTap: () => setState(_new)), AltButton(label: 'إغلاق', onTap: () => Navigator.pop(context))),
+          ] else
+            AltButton(label: 'إغلاق', onTap: () => Navigator.pop(context)),
+        ]);
   }
 }
 
@@ -442,20 +438,10 @@ document.getElementById('box').addEventListener('click',function(e){var t=e.targ
 
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top, bottom = MediaQuery.of(context).padding.bottom;
-    return Scaffold(
-      backgroundColor: C.skyPale,
-      body: Column(children: [
+    return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const CardHead('🎨 لوّن المشهد', sub: 'اختر لون واضغط على أي جزء'),
         Padding(
-          padding: EdgeInsets.fromLTRB(14, top + 8, 14, 8),
-          child: Row(children: [
-            IconButton.filledTonal(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded)),
-            const SizedBox(width: 10),
-            const Expanded(child: Text('🎨 لوّن المشهد', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800))),
-          ]),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.zero,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: AspectRatio(aspectRatio: 400 / 260, child: _c == null ? const Center(child: CircularProgressIndicator()) : WebViewWidget(controller: _c!)),
@@ -463,7 +449,7 @@ document.getElementById('box').addEventListener('click',function(e){var t=e.targ
         ),
         const SizedBox(height: 14),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: EdgeInsets.zero,
           child: Wrap(spacing: 10, runSpacing: 10, alignment: WrapAlignment.center, children: [
             for (final p in pal)
               GestureDetector(
@@ -485,12 +471,8 @@ document.getElementById('box').addEventListener('click',function(e){var t=e.targ
               ),
           ]),
         ),
-        const Spacer(),
-        Padding(
-          padding: EdgeInsets.fromLTRB(16, 0, 16, bottom + 16),
-          child: BigButton(label: 'حفظ في معرضي 🖼️', onTap: _save),
-        ),
-      ]),
-    );
+        const SizedBox(height: 16),
+        BigButton(label: 'حفظ في معرضي 🖼️', fontSize: 19, onTap: _save),
+      ]);
   }
 }

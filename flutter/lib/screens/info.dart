@@ -8,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../data.dart';
 import '../learn.dart';
 import '../theme.dart';
+import '../widgets/game_card.dart';
 import '../widgets/stk.dart';
 
 /// حول التطبيق، سياسة الخصوصية، المشاركة — كلها داخل التطبيق بدون صفحات ويب
@@ -46,27 +47,21 @@ class _InfoPage extends StatelessWidget {
   final String title, sub;
   final List<Widget> children;
   const _InfoPage({required this.title, required this.sub, required this.children});
+  // .ihero: الأيقونة + العنوان + الإصدار، والمحتوى تحت (داخل النافذة العائمة)
   @override
-  Widget build(BuildContext context) {
-    final top = MediaQuery.of(context).padding.top, bottom = MediaQuery.of(context).padding.bottom;
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: SkyBg.gradient),
-        child: ListView(padding: EdgeInsets.fromLTRB(16, top + 8, 16, bottom + 30), children: [
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: IconButton.filledTonal(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back_rounded), style: IconButton.styleFrom(backgroundColor: Colors.white70)),
+  Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        const SizedBox(height: 34),
+        Center(
+          child: Container(
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), boxShadow: const [BoxShadow(color: Color(0x2E2B2350), blurRadius: 24, offset: Offset(0, 10))]),
+            child: ClipRRect(borderRadius: BorderRadius.circular(20), child: Image.asset('assets/brand/icon.png', width: 72, height: 72)),
           ),
-          Center(child: ClipRRect(borderRadius: BorderRadius.circular(26), child: Image.asset('assets/brand/icon.png', width: 92, height: 92))),
-          const SizedBox(height: 8),
-          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: Color(0xFF26305A))),
-          Text(sub, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Color(0xFF34406E))),
-          const SizedBox(height: 16),
-          ...children,
-        ]),
-      ),
-    );
-  }
+        ),
+        const SizedBox(height: 10),
+        Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: C.ink)),
+        Text(sub, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 13, color: C.soft)),
+        ...children,
+      ]);
 }
 
 class AboutScreen extends StatefulWidget {
@@ -96,34 +91,35 @@ class _AboutScreenState extends State<AboutScreen> {
       ('👨‍👩‍👧', 'متابعة الوالدين', 'لوحة متابعة، ورسائل للعيال، ومكافأة الأسبوع.'),
       ('🔒', 'خصوصية العائلة', 'أسماء الأطفال وكل بياناتهم تنشفّر على جهازك قبل أي مزامنة.'),
     ];
-    return _InfoPage(title: 'سراج | SIRAJ', sub: _v.isEmpty ? '' : 'الإصدار $_v', children: [
-      const Text('قصص قبل النوم بأسماء أطفالك 🌙', textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: C.purple)),
+    return _InfoPage(title: 'سراج | SIRAJ', sub: _v.isEmpty ? '' : 'v$_v', children: [
+      const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Text('قصص قبل النوم بأسماء أطفالك 🌙', textAlign: TextAlign.center, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: C.orange))),
+      const Text(
+        'سراج يحوّل وقت النوم لحكاية يكون أطفالك أبطالها: قصة كل ليلة بأسمائهم، ورسومات فيها شخصياتهم، وأنشطة خفيفة تعلّمهم وتسعدهم. بدون إعلانات، وبدون مشتريات داخل التطبيق.',
+        style: TextStyle(fontSize: 14.5, height: 1.75, color: C.ink),
+      ),
       const SizedBox(height: 10),
-      SoftCard(
-        padding: const EdgeInsets.all(16),
-        child: const Text(
-          'سراج يحوّل وقت النوم لحكاية يكون أطفالك أبطالها: قصة كل ليلة بأسمائهم، ورسومات فيها شخصياتهم، وأنشطة خفيفة تعلّمهم وتسعدهم. بدون إعلانات، وبدون مشتريات داخل التطبيق.',
-          style: TextStyle(fontSize: 16, height: 1.7, fontWeight: FontWeight.w600),
-        ),
-      ),
-      const SizedBox(height: 12),
-      SoftCard(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Column(children: [
-          for (final x in f)
-            ListTile(
-              leading: Text(x.$1, style: const TextStyle(fontSize: 28)),
-              title: Text(x.$2, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
-              subtitle: Text(x.$3, style: const TextStyle(color: C.soft, height: 1.5, fontWeight: FontWeight.w600)),
+      for (final x in f)
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFEFEDF5)))),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(x.$1, style: const TextStyle(fontSize: 21)),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(x.$2, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: C.ink)),
+                Text(x.$3, style: const TextStyle(color: C.soft, height: 1.55, fontSize: 13)),
+              ]),
             ),
-        ]),
-      ),
-      const SizedBox(height: 18),
-      const Text('من تطوير', textAlign: TextAlign.center, style: TextStyle(color: C.soft, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 6),
+          ]),
+        ),
+      const Padding(padding: EdgeInsets.only(top: 16), child: Text('من تطوير', textAlign: TextAlign.center, style: TextStyle(color: C.soft, fontSize: 13))),
+      const SizedBox(height: 4),
       const WamdLogo(),
-      const SizedBox(height: 18),
+      const SizedBox(height: 14),
       BigButton(label: 'مشاركة التطبيق 📤', onTap: Info.shareApp),
+      const SizedBox(height: 8),
+      AltButton(label: 'إغلاق', onTap: () => Navigator.pop(context)),
     ]);
   }
 }
@@ -144,18 +140,19 @@ class PrivacyScreen extends StatelessWidget {
           for (final s in secs)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: SoftCard(
-                padding: const EdgeInsets.all(16),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(color: const Color(0xFFF8F6FF), borderRadius: BorderRadius.circular(16)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${s['e']} ${s['h']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 6),
+                  Text('${s['e']} ${s['h']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: C.ink)),
+                  const SizedBox(height: 4),
                   for (final b in (s['b'] as List? ?? []))
-                    Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(b.toString(), style: const TextStyle(fontSize: 15.5, height: 1.7, fontWeight: FontWeight.w600))),
+                    Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(b.toString(), style: const TextStyle(fontSize: 13.5, height: 1.7, color: C.ink))),
                 ]),
               ),
             ),
-          const SizedBox(height: 10),
-          const WamdLogo(),
+          const SizedBox(height: 6),
+          BigButton(label: 'تم', onTap: () => Navigator.pop(context)),
         ]);
       },
     );
