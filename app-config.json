@@ -1,7 +1,7 @@
 {
   "android": {
     "minBuild": 0,
-    "latestBuild": 125,
+    "latestBuild": 126,
     "storeUrl": "https://github.com/bsshfi/siraj/releases/download/android-test/siraj-test.apk",
     "title": "تحديث سراج 🌙",
     "message": "فيه نسخة أحدث من سراج ✨ حدّثها عشان توصلك آخر الإضافات.",
