@@ -62,7 +62,7 @@ class _PinPadState extends State<_PinPad> with SingleTickerProviderStateMixin {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 64, height: 64, decoration: BoxDecoration(color: const Color(0xFFFFF1E2), borderRadius: BorderRadius.circular(22)), child: const Icon(Icons.lock_rounded, color: C.orange, size: 34)),
+        Container(width: 64, height: 64, decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE8F3FF), Color(0xFFEFE8FF)]), borderRadius: BorderRadius.circular(20)), child: const Center(child: Text('🔒', style: TextStyle(fontSize: 34)))),
         const SizedBox(height: 8),
         const Text('رمز وليّ الأمر', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Color(0xFF2E2A6B))),
         Text(widget.hint, style: const TextStyle(color: C.soft, fontWeight: FontWeight.w600)),
@@ -76,10 +76,10 @@ class _PinPadState extends State<_PinPad> with SingleTickerProviderStateMixin {
               for (var i = 0; i < 4; i++)
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
-                  margin: const EdgeInsets.symmetric(horizontal: 9),
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: i < _buf.length ? C.orange : const Color(0xFFE3E8F1)),
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  width: i < _buf.length ? 20 : 18,
+                  height: i < _buf.length ? 20 : 18,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: i < _buf.length ? const Color(0xFF7A4BE0) : const Color(0xFFE4DEF7)),
                 ),
             ]),
           ),
@@ -91,26 +91,35 @@ class _PinPadState extends State<_PinPad> with SingleTickerProviderStateMixin {
             crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 14,
-            childAspectRatio: 1.7,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.35,
             children: [
               for (final k in ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'])
                 k.isEmpty
                     ? const SizedBox()
-                    : Material(
-                        color: const Color(0xFFF4F7FC),
-                        borderRadius: BorderRadius.circular(20),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(20),
-                          onTap: () => _key(k),
-                          child: Center(child: k == '⌫' ? const Icon(Icons.backspace_rounded, color: C.soft) : Text(k, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800))),
+                    : Center(
+                        child: Container(
+                          width: 64,
+                          height: 64,
+                          decoration: k == '⌫'
+                              ? null
+                              : BoxDecoration(color: Colors.white, shape: BoxShape.circle, border: Border.all(color: const Color(0xFFEEEAF9)), boxShadow: const [BoxShadow(color: Color(0x1F3C468C), blurRadius: 12, offset: Offset(0, 4))]),
+                          child: Material(
+                            color: Colors.transparent,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () => _key(k),
+                              child: Center(child: k == '⌫' ? const Icon(Icons.backspace_outlined, color: Color(0xFF7A80A0), size: 28) : Text(k, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: Color(0xFF2E2A6B)))),
+                            ),
+                          ),
                         ),
                       ),
             ],
           ),
         ),
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء', style: TextStyle(fontSize: 16, color: C.soft, fontWeight: FontWeight.w700))),
+        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء', style: TextStyle(fontSize: 16, color: Color(0xFF7A4BE0), fontWeight: FontWeight.w800))),
       ]),
     );
   }
