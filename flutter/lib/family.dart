@@ -629,7 +629,7 @@ class Family extends ChangeNotifier {
           'trips': trips.length > 80 ? trips.sublist(trips.length - 80) : trips,
           'kids': devKids,
           'plat': 'تطبيق أندرويد',
-          'ver': '2.5.0',
+          'ver': '2.5.1',
           'notif': false,
           'seen': now,
         });
