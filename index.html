@@ -1188,6 +1188,7 @@ body:not(.nt) #settings .sfoot .wamdf{color:#33406B!important}
   <h3 class="gh" id="sApp">سراج | SIRAJ</h3>
   <div class="sgrp">
     <button class="slink" onclick="Info.about()"><i class="sic" style="background:linear-gradient(135deg,#7FA6C6,#4E7AA3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></i><span>حول التطبيق</span><em class="chev"></em></button>
+    <button class="slink" id="rateBtn" onclick="Info.rate()"><i class="sic" style="background:linear-gradient(135deg,#FFD86B,#F2A81D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg></i><span>قيّم سراج</span><em class="chev"></em></button>
     <button class="slink" onclick="App.shareApp()"><i class="sic" style="background:linear-gradient(135deg,#FEAE47,#F0761C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></i><span>مشاركة التطبيق</span><em class="chev"></em></button>
     <button class="slink" onclick="Info.contact()"><i class="sic" style="background:linear-gradient(135deg,#4FC79A,#21875F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></i><span>تواصل معنا</span><em class="chev"></em></button>
     <button class="slink" onclick="Info.privacy()"><i class="sic" style="background:linear-gradient(135deg,#9D7BEA,#6A45C9)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></i><span>سياسة الخصوصية</span><em class="chev"></em></button>
@@ -1278,33 +1279,33 @@ body:not(.nt) #settings .sfoot .wamdf{color:#33406B!important}
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=5.1.3"></script>
-<script src="sync.js?v=5.1.3"></script>
-<script src="art.js?v=5.1.3"></script>
-<script src="stories.js?v=5.1.3"></script>
-<script src="stories-2.js?v=5.1.3"></script>
-<script src="stories-3.js?v=5.1.3"></script>
-<script src="stories-4.js?v=5.1.3"></script>
-<script src="stories-5.js?v=5.1.3"></script>
-<script src="stories-6.js?v=5.1.3"></script>
-<script src="stories-7.js?v=5.1.3"></script>
-<script src="extra.js?v=5.1.3"></script>
-<script src="young.js?v=5.1.3"></script>
-<script src="play.js?v=5.1.3"></script>
-<script src="english-2.js?v=5.1.3"></script>
-<script src="english.js?v=5.1.3"></script>
-<script src="english-3.js?v=5.1.3"></script>
-<script src="space.js?v=5.1.3"></script>
-<script src="night.js?v=5.1.3"></script>
-<script src="honors.js?v=5.1.3"></script>
-<script src="stickers.js?v=5.1.3"></script>
-<script src="room.js?v=5.1.3"></script>
-<script src="trips-data.js?v=5.1.3"></script>
-<script src="trips.js?v=5.1.3"></script>
-<script src="about.js?v=5.1.3"></script>
-<script src="app.js?v=5.1.3"></script>
-<script src="wamd-stats.js?v=5.1.3" data-app="siraj"></script>
-<script src="wamd-cfg.js?v=5.1.3" data-app="siraj" defer></script>
+<script src="config.js?v=5.1.4"></script>
+<script src="sync.js?v=5.1.4"></script>
+<script src="art.js?v=5.1.4"></script>
+<script src="stories.js?v=5.1.4"></script>
+<script src="stories-2.js?v=5.1.4"></script>
+<script src="stories-3.js?v=5.1.4"></script>
+<script src="stories-4.js?v=5.1.4"></script>
+<script src="stories-5.js?v=5.1.4"></script>
+<script src="stories-6.js?v=5.1.4"></script>
+<script src="stories-7.js?v=5.1.4"></script>
+<script src="extra.js?v=5.1.4"></script>
+<script src="young.js?v=5.1.4"></script>
+<script src="play.js?v=5.1.4"></script>
+<script src="english-2.js?v=5.1.4"></script>
+<script src="english.js?v=5.1.4"></script>
+<script src="english-3.js?v=5.1.4"></script>
+<script src="space.js?v=5.1.4"></script>
+<script src="night.js?v=5.1.4"></script>
+<script src="honors.js?v=5.1.4"></script>
+<script src="stickers.js?v=5.1.4"></script>
+<script src="room.js?v=5.1.4"></script>
+<script src="trips-data.js?v=5.1.4"></script>
+<script src="trips.js?v=5.1.4"></script>
+<script src="about.js?v=5.1.4"></script>
+<script src="app.js?v=5.1.4"></script>
+<script src="wamd-stats.js?v=5.1.4" data-app="siraj"></script>
+<script src="wamd-cfg.js?v=5.1.4" data-app="siraj" defer></script>
 <!-- WAMD-TC --><script>/* WAMD ARC: لون شريط الساعة (theme-color) = لون أعلى التطبيق، ويتبع الفاتح والداكن */
 (function(){var busy=0;function c(){return (getComputedStyle(document.body||document.documentElement).getPropertyValue('--wtc')||'').trim()}
 function f(){var v=c();if(!v||busy)return;busy=1;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){if(m.getAttribute('content')!==v)m.setAttribute('content',v)});busy=0}

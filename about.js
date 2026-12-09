@@ -51,7 +51,34 @@ const Info = (() => {
       : '<li>افتح سراج من متصفح <b>Chrome</b></li><li>اضغط القائمة <b>⋮</b> فوق</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> أو <b>«تثبيت التطبيق»</b></li><li>اضغط <b>«تثبيت»</b> ✓</li>'}</ol>
       <p class="muted">سوّها على كل جهاز في البيت، وتطلع أيقونة سراج مع باقي التطبيقات.</p><button class="btn" onclick="Play.closeGame()">تمام</button>`);
   }
+  // تقييم سراج في Google Play (يظهر في أندرويد فقط، لأن نسخة الآيفون ما نزلت في App Store للحين)
+  function rate() { window.open('https://play.google.com/store/apps/details?id=com.wamdarc.siraj', '_blank', 'noopener'); }
+
+  // زر الرجوع في أندرويد (لما سراج مضاف للشاشة الرئيسية) — نفس نسخة Google Play:
+  // يقفل النافذة المفتوحة أو القصة، ومن أي تبويب يرجّع لـ«الليلة»، ومن «الليلة» يسأل قبل الخروج
+  function backKey() {
+    if (!standalone() || isIOS()) return;
+    const arm = () => { try { history.pushState({ sirajBack: 1 }, ''); } catch (e) {} };
+    let leaving = false;
+    arm();
+    window.addEventListener('popstate', () => {
+      if (leaving) return;
+      const m = document.querySelector('.modal.on');
+      if (m) { if (m.id === 'gameModal') Play.closeGame(); else m.classList.remove('on'); return arm(); }
+      const cur = document.querySelector('.screen.on'), id = cur ? cur.id : '';
+      if (id === 'reader') { App.closeReader(); return arm(); }
+      if (id === 'settings') { App.show('home'); return arm(); }
+      if (id === 'home' && $('paneTonight') && $('paneTonight').style.display === 'none') { App.tab('tonight'); return arm(); }
+      arm();
+      sheet(hero('تطلع من سراج؟', 'قصة الليلة تنتظركم 🌙') + `<button class="btn alt" onclick="Play.closeGame()">لا، أبقى</button>
+        <button class="btn" style="margin-top:8px;background:linear-gradient(180deg,#FF7A7A,#D33A3A)" onclick="Info.leave()">إيه، اطلع</button>`);
+    });
+    Info.leave = () => { leaving = true; Play.closeGame(); history.go(-2); setTimeout(() => { try { window.close(); } catch (e) {} }, 300); };
+  }
+  setTimeout(backKey, 0);
+
   function fill() {
+    if ($('rateBtn')) $('rateBtn').style.display = isIOS() ? 'none' : '';
     document.querySelectorAll('.verV').forEach((x) => (x.textContent = CONFIG.VERSION));
     try {
       const er = JSON.parse(localStorage.getItem('siraj-err') || 'null'), n = document.getElementById('verNote');
@@ -61,5 +88,5 @@ const Info = (() => {
     if (k) k.innerHTML = `<b>سراج | SIRAJ — الإصدار ${CONFIG.VERSION}</b>${logo(false)}`;
   }
   document.addEventListener('DOMContentLoaded', fill); if (document.readyState !== 'loading') setTimeout(fill);
-  return { about, contact, privacy, addHome, fill };
+  return { about, contact, privacy, addHome, fill, rate };
 })();
