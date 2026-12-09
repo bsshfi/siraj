@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -20,6 +21,15 @@ class Info {
         title: 'سراج | SIRAJ',
         text: 'سراج 🌙 قصص ما قبل النوم، أبطالها أطفالك. قصص هادفة بأسمائهم وبالصور، وتشتغل بدون إنترنت.\n$site',
       ));
+
+  /// تقييم التطبيق في Google Play (يفتح تطبيق المتجر، وإذا ما وُجد يفتح صفحة المتجر في المتصفح)
+  static Future<void> rate() async {
+    const id = 'com.wamdarc.siraj';
+    try {
+      if (await launchUrl(Uri.parse('market://details?id=$id'), mode: LaunchMode.externalApplication)) return;
+    } catch (_) {}
+    await launchUrl(Uri.parse('https://play.google.com/store/apps/details?id=$id'), mode: LaunchMode.externalApplication);
+  }
 
   static Future<String> version() async {
     try {

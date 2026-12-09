@@ -376,7 +376,29 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       f.isChild ? const SizedBox() : const ParentsScreen(),
     ];
     if (f.isLocked) return const _LockScreen();
-    return Scaffold(
+    // زر الرجوع: من أي تبويب يرجّع لـ«الليلة»، ومن «الليلة» يسأل قبل الخروج
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (did, _) async {
+        if (did) return;
+        if (_tab != 0) {
+          Nav.go(0);
+          return;
+        }
+        final out = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            title: const Text('تطلع من سراج؟', style: TextStyle(fontWeight: FontWeight.w800)),
+            content: const Text('قصة الليلة تنتظركم 🌙'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('لا، أبقى')),
+              TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('إيه، اطلع', style: TextStyle(color: Color(0xFFD33A3A), fontWeight: FontWeight.w700))),
+            ],
+          ),
+        );
+        if (out == true) SystemNavigator.pop();
+      },
+      child: Scaffold(
       extendBody: true,
       body: Stack(children: [
         IndexedStack(index: _tab, children: pages),
@@ -448,6 +470,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
           ),
         ),
       ),
+    ),
     );
   }
 }
