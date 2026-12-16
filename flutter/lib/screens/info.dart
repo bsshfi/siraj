@@ -1,8 +1,7 @@
+import '../privacy.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -19,7 +18,7 @@ class Info {
 
   static Future<void> shareApp() => SharePlus.instance.share(ShareParams(
         title: 'سراج | SIRAJ',
-        text: 'سراج 🌙 قصص ما قبل النوم، أبطالها أطفالك. قصص هادفة بأسمائهم وبالصور، وتشتغل بدون إنترنت.\n$site',
+        text: 'سراج 🌙 قصص ما قبل النوم، أبطالها أطفالك. قصص هادفة بأسمائهم وبالصور، وتشتغل بدون إنترنت.\n$site/get',
       ));
 
   /// تقييم التطبيق في Google Play (يفتح تطبيق المتجر، وإذا ما وُجد يفتح صفحة المتجر في المتصفح)
@@ -136,35 +135,20 @@ class _AboutScreenState extends State<AboutScreen> {
 
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
+  // نفس صفحة الخصوصية في موقع سراج (مدمجة + آخر نسخة من الموقع لما يكون فيه إنترنت) — بدون روابط ويب للأطفال
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<String>(
-      future: rootBundle.loadString('assets/data/privacy.json'),
-      builder: (_, snap) {
-        Map<String, dynamic> d = {};
-        try {
-          if (snap.hasData) d = Map<String, dynamic>.from(jsonDecode(snap.data!) as Map);
-        } catch (_) {}
-        final secs = ((d['sections'] as List?) ?? []).map((x) => Map<String, dynamic>.from(x as Map)).toList();
-        return _InfoPage(title: 'سياسة الخصوصية', sub: 'سراج | SIRAJ${d['updated'] != null ? ' · آخر تحديث: ${d['updated']}' : ''}', children: [
-          for (final s in secs)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                decoration: BoxDecoration(color: const Color(0xFFF8F6FF), borderRadius: BorderRadius.circular(16)),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${s['e']} ${s['h']}', style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: C.ink)),
-                  const SizedBox(height: 4),
-                  for (final b in (s['b'] as List? ?? []))
-                    Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(b.toString(), style: const TextStyle(fontSize: 13.5, height: 1.7, color: C.ink))),
-                ]),
-              ),
-            ),
-          const SizedBox(height: 6),
-          BigButton(label: 'تم', onTap: () => Navigator.pop(context)),
-        ]);
-      },
-    );
+    return _InfoPage(title: 'سياسة الخصوصية', sub: '', children: [
+      const SizedBox(height: 8),
+      const PrivacyBody(
+        site: Info.site,
+        en: false,
+        header: false,
+        appName: 'سراج | SIRAJ',
+        st: PrivacyStyle(text: C.ink, muted: C.soft, card: Color(0xFFF8F6FF), accent: Color(0xFF7C5CE0), links: false),
+      ),
+      const SizedBox(height: 6),
+      BigButton(label: 'تم', onTap: () => Navigator.pop(context)),
+    ]);
   }
 }
