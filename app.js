@@ -1114,7 +1114,7 @@ const App = (() => {
   async function copyCode() { try { await navigator.clipboard.writeText(S.code); toast('تم نسخ الرمز ✓'); } catch (e) { toast(S.code); } }
   async function shareApp() {
     const text = 'سراج 🌙 قصص ما قبل النوم، أبطالها أطفالك. قصص هادفة بأسمائهم وبالصور، وتشتغل بدون إنترنت.';
-    try { if (navigator.share) await navigator.share({ title: 'سراج | SIRAJ', text, url: CONFIG.SITE }); else { await navigator.clipboard.writeText(text + '\n' + CONFIG.SITE); toast('تم نسخ الرابط ✓'); } } catch (e) {}
+    try { if (navigator.share) await navigator.share({ title: 'سراج | SIRAJ', text, url: CONFIG.SITE + '/get' }); else { await navigator.clipboard.writeText(text + '\n' + CONFIG.SITE + '/get'); toast('تم نسخ الرابط ✓'); } } catch (e) {}
   }
   function unlink() {
     if (!confirm('فك ربط هذا الجهاز ومسح بياناته منه؟ (بيانات العائلة تبقى محفوظة في الرمز)')) return;
