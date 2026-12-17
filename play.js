@@ -172,13 +172,15 @@ const Play = (() => {
   function accInfo(kidId, i) {
     const k = C().kidById(kidId); if (!k) return;
     const a = ART.ACC[i], info = skyInfo(k), open = i < info.done, cname = CONST[i % CONST.length];
-    if (!open) {
+    const worn = (k.av.acc || '') === a.id;
+    // لابسه وهو مقفول (مثلاً بعد استرجاع العائلة على جهاز جديد): نخليه يقدر يخلعه دائمًا
+    if (!open && !worn) {
       const left = (i + 1) * 7 - info.n;
       return card(`<div class="bigi">${a.icon}</div><h2>${a.name} 🔒</h2><div class="pbar"><i style="width:${Math.min(100, info.n / ((i + 1) * 7) * 100)}%"></i></div>
         <p>باقي <b>${left}</b> ${left === 1 ? 'قصة' : 'قصص'} و${gx(k, 'تفتح', 'تفتحين')} ${a.name} مع <b>${cname}</b> ✨</p><p class="cheer">${gx(k, 'اقرأ', 'اقرئي')} كل ليلة، وتوصل${gx(k, '', 'ين')}! 🚀</p>`);
     }
     const on = (k.av.acc || '') === a.id;
-    $('gameBody').innerHTML = `<div class="infocard"><div class="bigi">${a.icon}</div><h2>${a.name} 🎁</h2><p>${gx(k, 'فتحته', 'فتحتيه')} لما ${gx(k, 'أكملت', 'أكملتِ')} <b>${cname}</b> ✨</p><p class="cheer">${cheer(k, '')}</p></div>
+    $('gameBody').innerHTML = `<div class="infocard"><div class="bigi">${a.icon}</div><h2>${a.name} 🎁</h2><p>${open ? gx(k, 'فتحته', 'فتحتيه') + ' لما ' + gx(k, 'أكملت', 'أكملتِ') + ' <b>' + cname + '</b> ✨' : gx(k, 'لابسه', 'لابستها') + ' الحين، وتقدر' + gx(k, '', 'ين') + ' ' + gx(k, 'تخلعه', 'تخلعينه') + ' متى ما ' + gx(k, 'تبي', 'تبين')}</p><p class="cheer">${cheer(k, '')}</p></div>
       <div class="row" style="margin-top:14px"><button class="btn" onclick="Play.wear('${k.id}','${on ? '' : a.id}');Play.closeGame()">${on ? 'اخلعه' : 'البسه'} ${a.icon}</button><button class="btn alt" onclick="Play.closeGame()">إغلاق</button></div>`;
     $('gameModal').classList.add('on');
   }
