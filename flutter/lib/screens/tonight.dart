@@ -20,6 +20,10 @@ import 'settings.dart';
 import 'sounds.dart';
 import '../widgets/stk.dart';
 import '../widgets/hero.dart';
+import '../routine.dart';
+import '../ramadan.dart';
+import 'ramadan_screen.dart';
+import 'calm.dart';
 
 /// شاشة "الليلة" — نفس رئيسية الويب: الساعة والتاريخ والفصل، النجوم، رسالة الوالدين، أبطال الليلة، قصة الليلة، وقت النوم، الأذكار والأصوات
 class TonightScreen extends StatefulWidget {
@@ -120,6 +124,7 @@ class _TonightScreenState extends State<TonightScreen> {
     final t12 = '${bh % 12 == 0 ? 12 : bh % 12}:${bmin.toString().padLeft(2, '0')} ${bh < 12 ? 'ص' : 'م'}';
     final rows = allow > 1 ? list.take(allow).toList() : const <Story>[];
     final cat = Tonight.catOf(st);
+    final rn = Ramadan.nightOf(now);
 
     return SkyBg(
       child: CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
@@ -160,6 +165,11 @@ class _TonightScreenState extends State<TonightScreen> {
               ]),
             ),
           ),
+        // ===== روتين النوم قبل القصة =====
+        if (!done)
+          SliverToBoxAdapter(
+            child: Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: RoutineCard(onAdhkar: () => _adhkar(context, k0))),
+          ),
         // ===== قصة الليلة =====
         SliverToBoxAdapter(
           child: Padding(
@@ -173,12 +183,15 @@ class _TonightScreenState extends State<TonightScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (done || st.occ != null || allow > 1)
+                    if (done || st.occ != null || allow > 1 || rn != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Wrap(spacing: 6, runSpacing: 6, children: [
                           if (done) _tag('خلّصتوا قصص الليلة 🌙 (${Learn.ar(n)}/${Learn.ar(allow)})', const Color(0xFFEFEAFF), const Color(0xFF5B4BDB)),
-                          if (!done && st.occ != null) _tag('قصة المناسبة 🎉', const Color(0xFFE5FBEA), const Color(0xFF1E8E4A)),
+                          if (!done && rn != null && Ramadan.story(rn)?.id == st.id)
+                            _tag('🌙 ليلة ${Learn.ar(rn)} من رمضان', const Color(0xFFEFEAFF), const Color(0xFF5B4BDB))
+                          else if (!done && st.occ != null)
+                            _tag('قصة المناسبة 🎉', const Color(0xFFE5FBEA), const Color(0xFF1E8E4A)),
                           if (!done && allow > 1) _tag('$lbl · ${n + 1}/$allow', const Color(0xFFEFEAFF), const Color(0xFF5B4BDB)),
                         ]),
                       ),
@@ -227,6 +240,11 @@ class _TonightScreenState extends State<TonightScreen> {
             ),
           ),
         ),
+        // ===== ركن رمضان =====
+        if (Ramadan.visible)
+          SliverToBoxAdapter(
+            child: Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: RamadanCard(onBack: _r)),
+          ),
         // ===== شريط وقت النوم =====
         SliverToBoxAdapter(
           child: Padding(
@@ -274,6 +292,27 @@ class _TonightScreenState extends State<TonightScreen> {
               const SizedBox(width: 10),
               Expanded(child: _nightBtn('🌧️', 'أصوات النوم', 'مطر · موج · صحراء', () => _sounds(context))),
             ]),
+          ),
+        ),
+        // ===== نوم هادي =====
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+            child: SoftCard(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+              onTap: () => openCalm(context),
+              child: const Row(children: [
+                Text('😴', style: TextStyle(fontSize: 30)),
+                SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('نوم هادي', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                    Text('صوت هادي، والشاشة تخفت شوي شوي وتنطفي لحالها', style: TextStyle(fontSize: 12.5, color: C.soft, fontWeight: FontWeight.w600)),
+                  ]),
+                ),
+                Icon(Icons.chevron_left_rounded, color: C.soft),
+              ]),
+            ),
           ),
         ),
         SliverToBoxAdapter(child: SizedBox(height: 120 + MediaQuery.of(context).padding.bottom)),
@@ -341,7 +380,10 @@ class _TonightScreenState extends State<TonightScreen> {
     );
   }
 
-  void _adhkar(BuildContext context, Kid k) => openCard(context, AdhkarScreen(kid: k)).then((_) => _r());
+  void _adhkar(BuildContext context, Kid k) => openCard(context, AdhkarScreen(kid: k)).then((_) {
+        Routine.adhkarDone();
+        _r();
+      });
   void _sounds(BuildContext context) => openCard(context, const SoundsScreen());
 
   Widget _tag(String t, Color bg, Color fg) => Container(

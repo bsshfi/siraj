@@ -11,6 +11,11 @@ import '../tonight_logic.dart';
 import '../tts.dart';
 import '../widgets/game_card.dart';
 import '../widgets/scene.dart';
+import '../widgets/common.dart';
+import '../widgets/pin.dart';
+import '../parent_voice.dart';
+import 'calm.dart';
+import 'story_games.dart';
 
 /// يفتح قصة بأبطال الليلة (مع انتقال ناعم)
 Future<void> openStory(BuildContext context, Story s, {List<Kid>? heroes}) {
@@ -126,7 +131,8 @@ final readerDemoJump = ValueNotifier<int>(-1);
 class _ReaderScreenState extends State<ReaderScreen> {
   late PageController _pc;
   int _i = 0;
-  bool _auto = false, _logged = false, _sleep = false;
+  bool _auto = false, _logged = false, _sleep = false, _rec = false, _recOn = false, _quizDone = false;
+  String _who = 'بابا';
   late bool _short;
   List<int> _hist = [];
   Timer? _sleepT;
@@ -140,6 +146,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
   int get _lvl => Tonight.level(_hs);
   List<StoryPage> get _pages => _short ? (s.youngPages ?? s.pages) : s.pages;
   int get _total => _pages.length + 2; // + سؤال قبل النوم + النهاية
+  String get _vkey => '${s.id}${_short ? '-y' : ''}';
+  bool get _pv => ParentVoice.has(_vkey);
 
   @override
   void initState() {
@@ -171,6 +179,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
 
   Future<void> _say(int i) async {
     await Voice.stop();
+    if (_rec) return;
+    // صوت بابا/ماما المسجّل أول، وإذا الصفحة مو مسجّلة نرجع للصوت الآلي
+    final pf = await ParentVoice.file(_vkey, i);
+    if (pf != null) {
+      await Voice.playFile(pf);
+      return;
+    }
     final t = _sayText(i);
     if (t.isNotEmpty) await Voice.speak(t, _rate);
   }
@@ -183,16 +198,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
     } else if (i >= _pages.length && f.resume?['id'] == s.id) {
       f.setResume(null);
     }
-    if (i == _pages.length && !_logged) {
+    if (i == _pages.length && !_logged && !_rec) {
       _logged = true;
       Profile.markDone(s.id);
       f.logStory(s.id, _hs);
     }
-    if (i == _total - 1) {
+    if (i == _total - 1 && !_rec) {
       HapticFeedback.mediumImpact();
       if (Tonight.next(_hs) == null || Tonight.next(_hs)!.id == s.id) _sleepT = Timer(const Duration(seconds: 6), () => mounted ? setState(() => _sleep = true) : null);
     }
-    if (!_auto && f.voice) _say(i);
+    if (!_auto && f.voice && !_rec) _say(i);
   }
 
   Future<void> _go(int i) async {
@@ -277,8 +292,122 @@ class _ReaderScreenState extends State<ReaderScreen> {
     readerDemoJump.removeListener(_demoJ);
     _sleepT?.cancel();
     Voice.stop();
+    if (_recOn) ParentVoice.cancel();
     _pc.dispose();
     super.dispose();
+  }
+
+  /* ---------------- 🎙️ صوت بابا وماما ---------------- */
+  Future<void> _enterRec() async {
+    HapticFeedback.lightImpact();
+    setState(() => _auto = false);
+    await Voice.stop();
+    if (!mounted) return;
+    final ok = await askPin(context, hint: 'لتسجيل صوتك للقصة');
+    if (!ok || !mounted) return;
+    if (!await ParentVoice.canRecord()) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اسمح لسراج يستخدم المايك عشان تسجّل صوتك 🎙️')));
+      return;
+    }
+    final w = ParentVoice.who(_vkey);
+    setState(() {
+      _rec = true;
+      _sleep = false;
+      if (w.isNotEmpty) _who = w;
+    });
+    _sleepT?.cancel();
+    if (_i > _pages.length) _go(0);
+  }
+
+  Future<void> _toggleRec() async {
+    HapticFeedback.mediumImpact();
+    final i = _i;
+    if (_recOn) {
+      await ParentVoice.stop(_vkey, i, _who);
+      setState(() => _recOn = false);
+      // ننتقل للصفحة اللي بعدها لحالنا
+      final n = i < _pages.length ? _next(i) : null;
+      if (n != null && n <= _pages.length) {
+        if (s.hasChoices) _hist.add(i);
+        await Future.delayed(const Duration(milliseconds: 400));
+        _go(n);
+      }
+    } else {
+      await Voice.stop();
+      final ok = await ParentVoice.start(_vkey, i);
+      if (mounted) setState(() => _recOn = ok);
+    }
+  }
+
+  Future<void> _exitRec() async {
+    if (_recOn) {
+      await ParentVoice.stop(_vkey, _i, _who);
+    }
+    setState(() {
+      _rec = false;
+      _recOn = false;
+    });
+    final n = ParentVoice.pages(_vkey).length;
+    if (mounted && n > 0) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم حفظ صوت $_who 🎙️ (${Learn.ar(n)} صفحات) — اضغط «اسمع صوت $_who»')));
+  }
+
+  Widget _recBar() {
+    final i = _i, can = i <= _pages.length, has = ParentVoice.hasPage(_vkey, i);
+    final n = ParentVoice.pages(_vkey).length, tot = _pages.length + 1;
+    Widget small(String t, VoidCallback? f) => TextButton(
+          onPressed: f,
+          style: TextButton.styleFrom(foregroundColor: Colors.white, disabledForegroundColor: Colors.white30),
+          child: Text(t, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5)),
+        );
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(16)),
+        child: Row(children: [
+          Expanded(child: Text('🎙️ وضع التسجيل · سجّلت ${Learn.ar(n)} من ${Learn.ar(tot)}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13.5))),
+          for (final w in const ['بابا', 'ماما'])
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: ChoiceChip(
+                label: Text(w, style: TextStyle(fontWeight: FontWeight.w800, color: _who == w ? Colors.white : C.ink)),
+                selected: _who == w,
+                selectedColor: C.orange,
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                onSelected: _recOn ? null : (_) => setState(() => _who = w),
+              ),
+            ),
+        ]),
+      ),
+      Row(children: [
+        _RoundBtn(icon: Icons.chevron_left_rounded, onTap: _i > 0 && !_recOn ? () => _step(-1) : null),
+        const SizedBox(width: 12),
+        Expanded(
+          child: can
+              ? (_recOn
+                  ? FilledButton(
+                      onPressed: _toggleRec,
+                      style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5484D), padding: const EdgeInsets.symmetric(vertical: 16), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+                      child: const Text('⏹ وقف وكمّل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                    )
+                  : BigButton(label: has ? '🔁 أعد تسجيل الصفحة' : '🎙️ سجّل هالصفحة', onTap: _toggleRec))
+              : BigButton(label: 'خلّصت ✅', onTap: _exitRec),
+        ),
+        const SizedBox(width: 12),
+        _RoundBtn(icon: Icons.chevron_right_rounded, onTap: !_recOn && _i < _pages.length && _next(_i) != null ? () => _step(1) : null),
+      ]),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+        small('▶️ اسمع', has && !_recOn ? () async => Voice.playFile((await ParentVoice.file(_vkey, i))!) : null),
+        small('🗑️ امسح الصفحة', has && !_recOn
+            ? () async {
+                await ParentVoice.removePage(_vkey, i);
+                setState(() {});
+              }
+            : null),
+        small('خلّصت ✅', _recOn ? null : _exitRec),
+      ]),
+    ]);
   }
 
   Widget _topBtn(String e, VoidCallback onTap) => Padding(
@@ -313,7 +442,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
                     decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)),
                     child: const Text('🔍 معاينة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
                   ),
+                if (_pv && !_rec)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: const Color(0x33FFD86B), borderRadius: BorderRadius.circular(12)),
+                    child: Text('🎙️ بصوت ${ParentVoice.who(_vkey)}', style: const TextStyle(color: Color(0xFFFFD86B), fontWeight: FontWeight.w800, fontSize: 13)),
+                  ),
                 const Spacer(),
+                if (!_rec) _topBtn('🎙️', _enterRec),
                 _topBtn(fav ? '⭐' : '☆', () {
                   HapticFeedback.lightImpact();
                   f.toggleFav(s.id);
@@ -346,7 +482,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
               child: PageView.builder(
                 controller: _pc,
                 itemCount: _total,
-                physics: _auto || s.hasChoices ? const NeverScrollableScrollPhysics() : const BouncingScrollPhysics(),
+                physics: _auto || (s.hasChoices && !_rec) ? const NeverScrollableScrollPhysics() : const BouncingScrollPhysics(),
                 onPageChanged: _onPage,
                 itemBuilder: (_, i) {
                   if (i < _pages.length) return _page(i);
@@ -357,7 +493,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(20, 6, 20, bottom + 16),
-              child: onEnd
+              child: _rec
+                  ? _recBar()
+                  : onEnd
                   ? Row(children: [
                       Expanded(
                         child: OutlinedButton(
@@ -385,7 +523,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
                       Expanded(
                         child: onQ
                             ? BigButton(label: 'النهاية 🌙', onTap: () => _step(1))
-                            : BigButton(label: _auto ? 'إيقاف الصوت' : 'اقرأ لي', icon: _auto ? Icons.pause_rounded : Icons.record_voice_over_rounded, onTap: _toggleAuto),
+                            : BigButton(label: _auto ? 'إيقاف الصوت' : _pv ? 'اسمع صوت ${ParentVoice.who(_vkey)}' : 'اقرأ لي', icon: _auto ? Icons.pause_rounded : _pv ? Icons.mic_rounded : Icons.record_voice_over_rounded, onTap: _toggleAuto),
                       ),
                       const SizedBox(width: 14),
                       _RoundBtn(icon: Icons.chevron_right_rounded, onTap: _next(_i) != null ? () => _step(1) : null),
@@ -460,7 +598,48 @@ class _ReaderScreenState extends State<ReaderScreen> {
           child: Text('💬 ${_fill(s.question)}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, height: 1.7, fontWeight: FontWeight.w700, color: C.ink)),
         ),
         if (s.src.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 12), child: Text('📚 المصدر: ${s.src}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w600))),
+        if (!_rec) ...[
+          const SizedBox(height: 16),
+          _quizDone
+              ? const Text('🤔 جاوبتوا أسئلة القصة ⭐ نجمة إضافية!', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFFFFD86B), fontWeight: FontWeight.w800, fontSize: 16))
+              : Material(
+                  color: const Color(0x26FFD86B),
+                  borderRadius: BorderRadius.circular(20),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: _quiz,
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Row(children: [
+                        const Text('🤔', style: TextStyle(fontSize: 34)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('٣ أسئلة سريعة عن القصة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16.5)),
+                            Text('جاوب${_hero.isGirl && _hs.length == 1 ? 'ي' : _hs.length > 1 ? 'وا' : ''} وخذ نجمة إضافية ⭐', style: const TextStyle(color: Color(0xFFFFD86B), fontWeight: FontWeight.w700)),
+                          ]),
+                        ),
+                        const Icon(Icons.chevron_left_rounded, color: Colors.white70, size: 30),
+                      ]),
+                    ),
+                  ),
+                ),
+        ],
       ]);
+
+  Future<void> _quiz() async {
+    HapticFeedback.lightImpact();
+    setState(() => _auto = false);
+    await Voice.stop();
+    if (!mounted) return;
+    final qs = StoryGames.quiz(s, _hs).take(3).toList();
+    var got = -1;
+    await openCard(context, QuizScreen(title: '🤔 أسئلة القصة', questions: qs, onDone: (sc, n) => got = sc));
+    if (got > 0) {
+      f.logAct('quiz', s: s.id, score: got, who: _hs);
+      if (mounted) setState(() => _quizDone = true);
+    }
+  }
 
   Widget _end() {
     final n = _hs.map((k) => k.name).join(' و');
@@ -476,6 +655,20 @@ class _ReaderScreenState extends State<ReaderScreen> {
         Text(more ? '$n، الليلة لكم قصة ثانية ✨\n«${_fill(nxt.title)}»' : 'نومًا هنيئًا يا $n ✨\nوموعدنا مع حكايةٍ جديدة غدًا',
             textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 19, height: 1.7, fontWeight: FontWeight.w600)),
         if (!more) const Padding(padding: EdgeInsets.only(top: 10), child: Text('الشاشة بتخفت لحالها… 😴', textAlign: TextAlign.center, style: TextStyle(color: Colors.white54))),
+        if (!more)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Center(
+              child: FilledButton(
+                onPressed: () {
+                  _sleepT?.cancel();
+                  openCalm(context);
+                },
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8B5CF6), padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+                child: const Text('😴 نوم هادي (صوت هادي والشاشة تخفت)', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ),
         Padding(padding: const EdgeInsets.only(top: 18), child: Text('⭐ ${Learn.ar(f.monthNights(_hero))} نجوم هالشهر', textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFFFD86B), fontWeight: FontWeight.w800, fontSize: 16))),
       ]),
     );

@@ -51,12 +51,10 @@ Future<void> main() async {
     _navT?.cancel();
     _navT = Timer(const Duration(seconds: 3), hideNavBar);
   });
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-  ));
+  // بدون تحديد ألوان الأشرطة (أندرويد ١٥ يرسم من حافة لحافة، وتحديدها صار قديم)
+  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarIconBrightness: Brightness.light));
   if (Family.demo) await _seedDemo();
-  await Future.wait([Library.load(), Profile.load(), Family.I.load(), Learn.load(), ArtOpts.load(), Sky.load(), Stk.load()]);
+  await Future.wait([Library.load(), Profile.load(), Family.I.load(), Learn.load(), ArtOpts.load(), Sky.load(), Stk.load(), Ramadan.load(), Routine.load(), ParentVoice.load()]);
   runApp(const SirajApp());
 }
 

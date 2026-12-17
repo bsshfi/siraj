@@ -2,6 +2,7 @@ import 'package:hijri/hijri_calendar.dart';
 
 import 'data.dart';
 import 'family.dart';
+import 'ramadan.dart';
 
 /// منطق "قصص الليلة" — منقول حرفيًا من app.js عشان التطبيق والموقع يعرضون نفس القصة لنفس العائلة
 class Tonight {
@@ -39,6 +40,11 @@ class Tonight {
 
   /* ---- المناسبات (ميلادي أو هجري أم القرى) ---- */
   static Story? occasion(DateTime d) {
+    final rn = Ramadan.nightOf(d);
+    if (rn != null) {
+      final rs = Ramadan.story(rn);
+      if (rs != null) return rs;
+    }
     HijriCalendar? h;
     try {
       h = HijriCalendar.fromDate(d);

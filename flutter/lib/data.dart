@@ -116,13 +116,19 @@ class Library {
     final raw = await rootBundle.loadString('assets/data/stories.json');
     final list = jsonDecode(raw) as List;
     stories = list.map((e) => Story.fromJson(Map<String, dynamic>.from(e as Map))).where((s) => s.pages.isNotEmpty).toList();
+    // قصص رمضان (نسخة أندرويد فقط)
+    try {
+      final rm = jsonDecode(await rootBundle.loadString('assets/data/ramadan.json')) as List;
+      final have = stories.map((s) => s.id).toSet();
+      stories.addAll(rm.map((e) => Story.fromJson(Map<String, dynamic>.from(e as Map))).where((s) => s.pages.isNotEmpty && !have.contains(s.id)));
+    } catch (_) {}
   }
 
   /// قصة الليلة: تتغير كل يوم، وثابتة طول اليوم.
   static Story tonight([DateTime? now]) {
     final d = now ?? DateTime.now();
     final day = DateTime(d.year, d.month, d.day).difference(DateTime(2024, 1, 1)).inDays;
-    final pool = stories.where((s) => s.category.isEmpty && !s.id.startsWith('o')).toList();
+    final pool = stories.where((s) => s.category.isEmpty && s.occ == null && !s.id.startsWith('o')).toList();
     final list = pool.isEmpty ? stories : pool;
     return list[day % list.length];
   }

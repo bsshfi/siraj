@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 /// القراءة بالصوت من محرك الكلام في الجوال (عربي)
@@ -90,8 +93,38 @@ class Voice {
 
   static Future<void> stop() async {
     speaking = false;
+    final d = _done;
+    _done = null;
+    if (d != null && !d.isCompleted) d.complete();
     try {
       await _tts.stop();
     } catch (_) {}
+    try {
+      await _file?.stop();
+    } catch (_) {}
+  }
+
+  /* ---- صوت الوالد المسجّل ---- */
+  static AudioPlayer? _file;
+  static Completer<void>? _done;
+
+  /// يشغّل ملف صوت ويرجع لما يخلص (أو يتوقف)
+  static Future<void> playFile(String path) async {
+    await stop();
+    final p = _file ??= AudioPlayer();
+    final c = _done = Completer<void>();
+    speaking = true;
+    final sub = p.onPlayerComplete.listen((_) {
+      if (!c.isCompleted) c.complete();
+    });
+    try {
+      await p.setReleaseMode(ReleaseMode.stop);
+      await p.setVolume(1);
+      await p.play(DeviceFileSource(path));
+      await c.future;
+    } catch (_) {}
+    await sub.cancel();
+    if (_done == c) _done = null;
+    speaking = false;
   }
 }
