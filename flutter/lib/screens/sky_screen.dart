@@ -148,7 +148,9 @@ class _MeScreenState extends State<MeScreen> {
     final a = Sky.acc[i];
     final (n, done, _) = Sky.info(k);
     final cname = Sky.consts[i % Sky.consts.length];
-    if (i >= done) {
+    final on = (k.av?['acc'] ?? '') == a['id'];
+    // لابسه وهو مقفول (مثلاً بعد استرجاع العائلة على جهاز جديد): نخليه يقدر يخلعه دائمًا
+    if (i >= done && !on) {
       final left = (i + 1) * 7 - n;
       return _card(Column(children: [
         _big(a['icon'].toString()),
@@ -159,7 +161,6 @@ class _MeScreenState extends State<MeScreen> {
         _p('${gx(k, 'اقرأ', 'اقرئي')} كل ليلة، وتوصل${gx(k, '', 'ين')}! 🚀', cheer: true),
       ]));
     }
-    final on = (k.av?['acc'] ?? '') == a['id'];
     openCard(
       context,
       Builder(
@@ -168,7 +169,7 @@ class _MeScreenState extends State<MeScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             _big(a['icon'].toString()),
             _h('${a['name']} 🎁'),
-            _p('${gx(k, 'فتحته', 'فتحتيه')} لما ${gx(k, 'أكملت', 'أكملتِ')} $cname ✨'),
+            _p(i >= done ? '${gx(k, 'لابسه', 'لابستها')} الحين، وتقدر${gx(k, '', 'ين')} ${gx(k, 'تخلعه', 'تخلعينه')} متى ما ${gx(k, 'تبي', 'تبين')}' : '${gx(k, 'فتحته', 'فتحتيه')} لما ${gx(k, 'أكملت', 'أكملتِ')} $cname ✨'),
             _p(_cheer(k, ''), cheer: true),
             const SizedBox(height: 14),
             Row(children: [
